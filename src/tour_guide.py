@@ -1,0 +1,33 @@
+# Author: Jared Contant
+# Since: 2026-05-06
+# Description: Contains a class which enables easy encapsulation of tour guide data.
+
+
+class TourGuide:
+    def __init__(self, name, email, availabile_times=[], allowed_colead=True):
+        self.name = name
+        self.email = email
+        self.availabile_times = list(availabile_times)
+        self.allowed_colead = allowed_colead
+        self.num_assigned_times = 0
+        self.assigned_times = []
+    
+    def num_available_times(self) -> int:
+        return len(self.availabile_times)
+    
+    def is_available(self, time) -> bool:
+        for t in self.availabile_times:
+            if t == time:
+                return True
+
+        return False
+    
+    def __eq__(self, other):
+        if not isinstance(other, self.__class__):
+            return False
+        return self.email == other.email
+    
+    def __ne__(self, other):
+        return not self.__eq__(other)
+    
+    
