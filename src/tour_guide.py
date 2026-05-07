@@ -9,7 +9,6 @@ class TourGuide:
         self.email = email
         self.availabile_times = list(availabile_times)
         self.allowed_colead = allowed_colead
-        self.num_assigned_times = 0
         self.assigned_times = []
     
     def num_available_times(self) -> int:
@@ -22,12 +21,15 @@ class TourGuide:
 
         return False
     
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         if not isinstance(other, self.__class__):
             return False
         return self.email == other.email
     
-    def __ne__(self, other):
+    def __ne__(self, other) -> bool:
         return not self.__eq__(other)
+    
+    def is_assigned(self) -> bool:
+        return self.assigned_times == 0
     
     
