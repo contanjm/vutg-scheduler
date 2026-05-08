@@ -6,6 +6,7 @@ import openpyxl
 from tour_guide import TourGuide
 
 AVAIL_FORM_PATH = "data/availability.xlsx"
+AVAIL_SPLIT_CHAR = ";"
 EMAIL_COL = 4
 NAME_COL = 5
 AVAIL_COL = 9
@@ -26,7 +27,7 @@ def get_tour_guides() -> list[TourGuide]:
     print("[INFO] Reading tour guide data...")
     guides = []
     for row in sheet.iter_rows(min_row=2, max_row=sheet.max_row): # type: ignore
-        availability = str(row[AVAIL_COL]).strip().split(";")
+        availability = str(row[AVAIL_COL]).strip().split(AVAIL_SPLIT_CHAR)
         for time in availability:
             time = time.strip()
         # Note that this line may be edited to allow for restriction based on if the guide is 
