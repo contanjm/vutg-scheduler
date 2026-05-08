@@ -26,7 +26,9 @@ def get_tour_guides() -> list[TourGuide]:
     print("[INFO] Reading tour guide data...")
     guides = []
     for row in sheet.iter_rows(min_row=2, max_row=sheet.max_row): # type: ignore
-        availability = str(row[AVAIL_COL]).split(";")
+        availability = str(row[AVAIL_COL]).strip().split(";")
+        for time in availability:
+            time = time.strip()
         # Note that this line may be edited to allow for restriction based on if the guide is 
         # allowed to give a co-lead
         guides.append(TourGuide(str(row[NAME_COL]), str(row[EMAIL_COL]), availability, True))
