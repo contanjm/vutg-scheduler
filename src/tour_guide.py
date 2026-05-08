@@ -4,32 +4,50 @@
 
 
 class TourGuide:
-    def __init__(self, name, email, availabile_times=[], allowed_colead=True):
+    def __init__(self, name: str, email: str, availabile_times=[], allowed_colead=True):
         self.name = name
         self.email = email
         self.availabile_times = list(availabile_times)
         self.allowed_colead = allowed_colead
         self.assigned_times = []
+        self.assigned_ids = []
+    
     
     def num_available_times(self) -> int:
         return len(self.availabile_times)
     
-    def is_available(self, time) -> bool:
+    
+    def is_available(self, time: str) -> bool:
         for t in self.availabile_times:
             if t == time:
                 return True
 
         return False
     
+    
     def __eq__(self, other) -> bool:
         if not isinstance(other, self.__class__):
             return False
         return self.email == other.email
     
+    
     def __ne__(self, other) -> bool:
         return not self.__eq__(other)
+    
     
     def is_assigned(self) -> bool:
         return self.assigned_times == 0
     
+    
+    def __str__(self) -> str:
+        """Gets the tour guide's name and email address
+
+        Returns:
+            str: This tour guide's name in the form \"Name (email)\"
+        """
+        return f"{self.name} ({self.email})"
+    
+    
+    def get_data(self) -> str:
+        return f"Tour Guide: {str(self)}\nAssigned tour times: {self.assigned_times}"
     
