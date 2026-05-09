@@ -14,7 +14,8 @@ pressing a `run` button, or by running python3 on the `main.py` file in src.
 This project will add several functions to users who are not as adept with changing Python code
 directly. GUI developments are ongoing.
 
-- [ ] Add ability to create dictionary
+- [ ] Extract customizable fields into a single folder for unified access
+- [ ] Add ability to create tour time dictionary
 - [ ] Sample availability form in an examples folder
 - [ ] Email capabilities to send out mass emails when groups are assigned
 - [ ] GUI in main file to allow customization at user runtime

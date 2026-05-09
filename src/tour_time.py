@@ -240,9 +240,9 @@ class TourTime:
             return False
         
         
-    def max_group_size(self) -> float:
-        """Gets the maximum group size given the maximum number of group members and the number of 
-        assigned tour guides.
+    def get_max_group_size(self) -> float:
+        """Gets the maximum group size with the number of guides assigned assuming the tour time is 
+        full.
 
         Returns:
             float: The ratio of visitors to tour guides assigned to this tour time.

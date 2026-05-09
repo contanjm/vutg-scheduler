@@ -4,7 +4,9 @@
 
 
 class TourGuide:
-    def __init__(self, name: str, email: str, availabile_times=[], allowed_colead=True):
+    """A mainly data-focused class which represents a tour guide for scheduling.
+    """
+    def __init__(self, name: str, email: str, availabile_times=[], allowed_colead=True) -> None:
         self.name = name
         self.email = email
         self.availabile_times = list(availabile_times)
