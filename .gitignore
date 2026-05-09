@@ -1,3 +1,4 @@
-# Ignore data files specific to one user
+# Standard ignores
 data/*
 **/__pycache__/
+**/.DS_Store
