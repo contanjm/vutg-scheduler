@@ -177,7 +177,7 @@ class TourTime:
         """
         guide: TourGuide
         for guide in self.__guides_assigned:
-            if guide.email is to_remove:
+            if guide.email == to_remove:
                 return self.remove_guide(guide)
         return None
             
@@ -197,7 +197,7 @@ class TourTime:
         if type(to_check) is str:
             guide: TourGuide
             for guide in self.__guides_assigned:
-                if guide.email is to_check:
+                if guide.email == to_check:
                     return True
             return False
         elif type(to_check) is TourGuide:

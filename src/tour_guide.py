@@ -45,7 +45,7 @@ class TourGuide:
     
     
     def is_assigned(self) -> bool:
-        return self.assigned_times == 0
+        return len(self.assigned_times) == 0
     
     
     def __str__(self) -> str:

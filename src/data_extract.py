@@ -38,6 +38,6 @@ def get_tour_guides() -> list[TourGuide]:
             guides.append(TourGuide(str(row[NAME_COL].value), str(row[EMAIL_COL].value), 
                                     availability, True))
     
-    print("[INFO] " + str(len(guides) + 1) + " tour guides discovered!")
+    print("[INFO] " + str(len(guides)) + " tour guides discovered!")
     
     return guides
