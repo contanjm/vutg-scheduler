@@ -41,7 +41,7 @@ class TourGuide:
         if not isinstance(other, self.__class__):
             print(f"[ERROR] Critical: attempted to verify TourGuide < {other.__class__}")
             exit(1)
-        return self.availabile_times < other.availabile_times
+        return self.num_available_times() < other.num_available_times()
     
     
     def is_assigned(self) -> bool:
@@ -67,58 +67,107 @@ class GuideQueue:
     """
     
     def __init__(self, guides: list[TourGuide]) -> None:
-        self.__guides = guides
+        """Creates a new GuideQueue which contains a sorted list of the passed TourGuide objects in 
+        a shallow-copy list of the originally passed one.
+
+        Args:
+            guides (list[TourGuide]): The tour guides to add to the queue.
+        """
+        self.__guides = guides.copy()
+        self.__index = 0
         self.sort()
     
     
     def sort(self) -> None:
-        self.__guides = self.__merge_sort(self.__guides)
+        """Sorts the list of tour guides, with fewest time assignments first in the queue. Note 
+        this function is called automatically upon object initialization.
+        """
+        self.__merge_sort(self.__guides, 0, len(self.__guides) - 1)
+       
+    
+    def __merge_sort(self, lst: list[TourGuide], left: int, right: int) -> None:
+        if left < right:
+            mid = left + ((right - left) // 2)
+            self.__merge_sort(lst, left, mid)
+            self.__merge_sort(lst, mid + 1, right)
+            self.__merge(lst, left, mid, right)
     
     
-    def __merge_sort(self, lst: list[TourGuide]) -> list[TourGuide]:
-        if len(lst) < 2:
-            return lst
+    def __merge(self, lst: list[TourGuide], left: int, mid: int, right: int) -> None:
+        num_left = mid - left + 1
+        num_right = right - mid
         
-        mid = len(lst) // 2
-        bottom = list(lst[:mid])
-        top = list(lst[mid:])
+        left_lst: list[TourGuide] = [None] * num_left # type: ignore
+        right_lst: list[TourGuide] = [None] * num_right # type: ignore
         
-        # Sort the lists
-        bottom = self.__merge_sort(bottom)
-        top = self.__merge_sort(top)
+        for i in range(num_left):
+            left_lst[i] = lst[left + i]
+        for i in range(num_right):
+            right_lst[i] = lst[mid + 1 + i]
         
-        # Merge sorted lists into a single list
-        curTop = 0
-        curBottom = 0
-        sort = []
-        while curTop < len(top) or curBottom < len(bottom):
-            if curTop == len(top):
-                sort.extend(bottom[len(bottom) - curBottom:])
-                curBottom = len(bottom)
-            elif curBottom == len(bottom):
-                sort.extend(top[len(top) - curTop:])
-                curTop = len(top)
-            elif top[curTop] < bottom[curBottom]:
-                sort.append(top[curTop])
-                curTop += 1
+        cur_left = cur_right = 0
+        lst_i = left
+        
+        while cur_left < num_left and cur_right < num_right:
+            if left_lst[cur_left] < right_lst[cur_right]:
+                lst[lst_i] = left_lst[cur_left]
+                cur_left += 1
             else:
-                sort.append(bottom[curBottom])
-                curBottom += 1
+                lst[lst_i] = right_lst[cur_right]
+                cur_right += 1
+            lst_i += 1
+        
+        while cur_left < num_left:
+            lst[lst_i] = left_lst[cur_left]
+            cur_left += 1
+            lst_i += 1
+        while cur_right < num_right:
+            lst[lst_i] = right_lst[cur_right]
+            cur_right += 1
+            lst_i += 1
 
-        return sort
-    
     
     def __len__(self) -> int:
+        """Gets the total number of guides in the queue, regardless of if they've already been 
+        dequeued.
+
+        Returns:
+            int: The total number of guides in the queue.
+        """
         return len(self.__guides)
     
     
     def is_empty(self) -> bool:
-        return len(self) == 0
+        return self.__index == len(self)
     
     
     def peek(self) -> TourGuide:
-        return self.__guides[0]
+        return self.__guides[self.__index]
     
     
     def pop(self) -> TourGuide:
-        return self.__guides.pop(0)
+        """Removes and returns the first item in the queue, or the TourGuide with the fewest 
+        available times.
+
+        Returns:
+            TourGuide: The first guide in the list which was just removed from the queue.
+        """
+        if self.is_empty():
+            raise IndexError("Attempted to get element when queue is empty")
+        self.__index += 1
+        return self.__guides[self.__index - 1]
+    
+    
+    def reset(self) -> None:
+        """Resets the queue to its original state with all TourGuides left available to consume
+        """
+        self.__index = 0
+
+
+    def __str__(self) -> str:
+        queue = "Tour guide queue:\n"
+        for i in range(len(self)):
+            queue += (f"  {i}: {self.__guides[i].name} ({len(self.__guides[i].availabile_times)}" + 
+            " available time(s))\n")
+        
+        return queue

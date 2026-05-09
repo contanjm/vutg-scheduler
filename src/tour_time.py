@@ -9,81 +9,49 @@ TOUR_DATA = [
         "id": 0,
         "time" : "Monday 9:30am",
         "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 157,
-        "exclude" : [1]
+        "times_given" : 7,
+        "max_visitors" : 164,
+        "exclude" : []
     },
     {
         "id" : 1,
-        "time" : "Monday 3:00pm",
+        "time" : "Tuesday 9:30am",
         "date" : None,
-        "times_given" : 4,
-        "max_visitors" : 157,
-        "exclude" : [0]
+        "times_given" : 7,
+        "max_visitors" : 164,
+        "exclude" : []
     },
     {
         "id" : 2,
-        "time" : "Tuesday 9:45am",
+        "time" : "Thursday 9:30am",
         "date" : None,
-        "times_given" : 6,
-        "max_visitors" : 157,
-        "exclude" : [3]
+        "times_given" : 5,
+        "max_visitors" : 164,
+        "exclude" : []
     },
     {
         "id" : 3,
-        "time" : "Tuesday 3:00pm",
-        "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 157,
-        "exclude" : [2]
-    },
-    {
-        "id" : 4,
-        "time" : "Thursday 9:45am",
+        "time" : "Friday 9:30am",
         "date" : None,
         "times_given" : 7,
-        "max_visitors" : 157,
-        "exclude" : [5]
-    },
-    {
-        "id" : 5,
-        "time" : "Thursday 3:00pm",
-        "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 157,
+        "max_visitors" : 164,
         "exclude" : [4]
     },
     {
-        "id" : 6,
-        "time" : "Friday 9:45am",
-        "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 157,
-        "exclude" : [7]
-    },
-    {
-        "id" : 7,
+        "id" : 4,
         "time" : "Friday 3:00pm",
         "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 157,
-        "exclude" : [6]
+        "times_given" : 5,
+        "max_visitors" : 164,
+        "exclude" : [3]
     },
     {
-        "id" : 8,
-        "time" : "Saturday 9:30am",
-        "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 250,
-        "exclude" : [9]
-    },
-    {
-        "id" : 9,
+        "id" : 5,
         "time" : "Saturday 10:45am",
         "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 250,
-        "exclude" : [8]
+        "times_given" : 5,
+        "max_visitors" : 265,
+        "exclude" : []
     },
 ]
 
@@ -114,7 +82,7 @@ class TourTime:
         self.times_given = None
         self.max_visitors = max_visitors
         self.exclude_ids = exclude_ids
-        self.__guides_assigned = []
+        self.__guides_assigned: list[TourGuide] = []
         
         if self.date is None:
             self.times_given = times_given
@@ -247,6 +215,7 @@ class TourTime:
         Returns:
             float: The ratio of visitors to tour guides assigned to this tour time.
         """
+        if self.num_guides_assigned() == 0: return 1000000
         return self.max_visitors / self.num_guides_assigned()
 
 
@@ -266,7 +235,7 @@ class TourTime:
         
         clean = ""
         for i in range(len(self.__guides_assigned)):
-            clean += self.__guides_assigned[i]
+            clean += self.__guides_assigned[i].name
             if i != self.num_guides_assigned() - 1:
                 clean += ", "
         
@@ -283,7 +252,7 @@ class TourTime:
         
             
     def __str__(self) -> str:
-        return f"Tour time on {self.get_time_date()}\nAssigned guides: {self.get_assigned_guides}"
+        return f"Tour time on {self.get_time_date()}\nAssigned guides: {self.get_guides_string()}"
 
 
 def get_tour_times() -> list[TourTime]:
