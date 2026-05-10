@@ -4,13 +4,7 @@
 
 import openpyxl
 from tour_guide import TourGuide
-
-AVAIL_FORM_PATH = "data/availability.xlsx"
-AVAIL_SPLIT_CHAR = ";"
-EMAIL_COL = 3
-NAME_COL = 5
-AVAIL_COL = 6
-
+from settings import AVAIL_FORM_PATH, AVAIL_SPLIT_CHAR, EMAIL_COL, AVAIL_COL, NAME_COL
 
 def get_tour_guides() -> list[TourGuide]:
     """Gets a list of tour guides based on the availability form, turning the data into a list of 

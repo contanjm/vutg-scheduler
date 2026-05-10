@@ -3,57 +3,7 @@
 # Description: Contains the data about each tour time needed to accomplish scheduling.
 
 from tour_guide import TourGuide
-
-TOUR_DATA = [
-    {
-        "id": 0,
-        "time" : "Monday 9:30am",
-        "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 164,
-        "exclude" : []
-    },
-    {
-        "id" : 1,
-        "time" : "Tuesday 9:30am",
-        "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 164,
-        "exclude" : []
-    },
-    {
-        "id" : 2,
-        "time" : "Thursday 9:30am",
-        "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 164,
-        "exclude" : []
-    },
-    {
-        "id" : 3,
-        "time" : "Friday 9:30am",
-        "date" : None,
-        "times_given" : 7,
-        "max_visitors" : 164,
-        "exclude" : [4]
-    },
-    {
-        "id" : 4,
-        "time" : "Friday 3:00pm",
-        "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 164,
-        "exclude" : [3]
-    },
-    {
-        "id" : 5,
-        "time" : "Saturday 10:45am",
-        "date" : None,
-        "times_given" : 5,
-        "max_visitors" : 265,
-        "exclude" : []
-    },
-]
+from settings import MAX_GROUP_SIZE, TOUR_DATA
 
 
 class TourTime:
@@ -208,15 +158,31 @@ class TourTime:
             return False
         
         
-    def get_max_group_size(self) -> float:
+    def get_group_size(self) -> float:
         """Gets the maximum group size with the number of guides assigned assuming the tour time is 
         full.
 
         Returns:
             float: The ratio of visitors to tour guides assigned to this tour time.
         """
-        if self.num_guides_assigned() == 0: return 1000000
+        if self.num_guides_assigned() == 0:
+            return float("inf")
         return self.max_visitors / self.num_guides_assigned()
+
+    
+    def get_capacity_score(self) -> float:
+        """Gets the current guide load of this tour time relative to its maximum guide load. 
+        Lower scores indicate the tour time is better staffed because each guide needs to take 
+        fewer guests. Biasing toward a time should thus decrease its score. Scheduling algorithms 
+        should prefer higher scores.
+
+        Returns:
+            float: The ratio of the current guide load to the maximum allowed guide load for this 
+            tour time.
+        """
+        if self.num_guides_assigned == 0:
+            return float("inf")
+        return self.get_group_size() / MAX_GROUP_SIZE
 
 
     def get_time_date(self) -> str:

@@ -7,12 +7,7 @@ from tour_guide import TourGuide, GuideQueue
 from tour_time import TourTime, get_tour_times
 from data_extract import get_tour_guides
 
-# The number of tour times to assign per tour guide (should be 1 for weekly assignment)
-TARGET_NUM_TIMES = 1
-
-MAX_GROUP_SIZE = 40
-MIN_GROUP_SIZE = 20
-
+from settings import TARGET_NUM_TIMES, MAX_GROUP_SIZE, MIN_GROUP_SIZE
 
 # ---------------------------------FUNCTION SECTION---------------------------------
 
@@ -80,14 +75,14 @@ class Schedule:
                     assigned = False
                     for candidate in candidates:
                         if (candidate.is_empty() or 
-                            candidate.get_max_group_size() > self.__max_group_size):
+                            candidate.get_group_size() > self.__max_group_size):
                             # If the candidate has groups that exceed the max size, then assign us
                             candidate.assign_guide(guide)
                             assigned = True
                     
                     if not assigned:
                         for candidate in candidates:
-                            if candidate.get_max_group_size() > self.__min_group_size:
+                            if candidate.get_group_size() > self.__min_group_size:
                                 # If the time isn't overloaded, then we can add someone
                                 candidate.assign_guide(guide)
                                 assigned = True
@@ -102,12 +97,12 @@ class Schedule:
         
         # Gather data to ensure no tours are understaffed or overstaffed
         for tour_time in self.__times:
-            if tour_time.get_max_group_size() > self.__max_group_size:
+            if tour_time.get_group_size() > self.__max_group_size:
                 self.__understaffed_times.append(tour_time)
-                print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_max_group_size()} possible.")
-            if tour_time.get_max_group_size() < self.__min_group_size:
+                print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
+            if tour_time.get_group_size() < self.__min_group_size:
                 self.__overstaffed_times.append(tour_time)
-                print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_max_group_size()} possible.")
+                print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
         
         print("[INFO] Done verifying staffing levels!")
         print("[INFO] Checking all guides assigned...")        
@@ -131,3 +126,10 @@ sch.run()
 print("\n\n")
 for time in sch.get():
     print(str(time) + "\n")
+    
+# TODO - Algorithm improvement (via chat):
+# Assign guides using the current greedy order.
+# While any time is still below minimum staffing, prefer those times.
+# After that, score the remaining legal choices per guide.
+# score = group size / maximum group size, where higher score means higher scheduling priority.
+# Choose the highest-scoring candidate, with a simple tie-break rule.
