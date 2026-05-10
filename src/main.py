@@ -5,7 +5,7 @@
 
 from tour_guide import TourGuide, GuideQueue
 from tour_time import TourTime, get_tour_times
-from data_extract import get_tour_guides
+from data_utility import get_tour_guides, generate_out_excel
 
 from settings import TARGET_NUM_TIMES, MAX_GROUP_SIZE, MIN_GROUP_SIZE
 
@@ -123,7 +123,16 @@ class Schedule:
 
         self.__done = True
     
+   
+def get_yes_no_response(message: str) -> bool:
+    raw = input(message).strip().lower()
     
+    while not (raw[0:1] == "y" or raw[0:1] == "n"):
+        print("Invalid response. Please respond with yes or no.")
+        raw = input(message).strip().lower()
+    
+    return raw[0:1] == "y"
+ 
 # -------------------------------END FUNCTION SECTION-------------------------------
 
 guides = get_tour_guides()
@@ -133,12 +142,16 @@ sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, guides, times)
 sch.run()
 
 print("\n\n")
-for time in sch.get():
+for time in times:
     print(str(time) + "\n")
     
-# TODO - Algorithm improvement (via chat):
-# Assign guides using the current greedy order.
-# While any time is still below minimum staffing, prefer those times.
-# After that, score the remaining legal choices per guide.
-# score = group size / maximum group size, where higher score means higher scheduling priority.
-# Choose the highest-scoring candidate, with a simple tie-break rule.
+print("\nPlease verify the correctness of the tour times before proceeding to excel generation.")
+goto_excel = get_yes_no_response("Are you sure you want to continue to Excel generation? (y/n): ")
+
+if not goto_excel:
+    print("\nGoodbye!")
+    print("[INFO] Session terminated")
+    exit(0)
+
+print("\n")
+generate_out_excel(times)

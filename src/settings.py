@@ -22,7 +22,11 @@ NAME_COL = 5
 
 AVAIL_COL = 6
 
-# --------------------------------TOUR TIME INFORMATION-------------------------------
+# --------------------------------DATA OUTPUT INFORMATION--------------------------------
+
+OUT_DATA_PATH = "out/tour_times.xlsx"
+
+# ---------------------------------TOUR TIME INFORMATION--------------------------------
 
 TOUR_DATA = [
     {

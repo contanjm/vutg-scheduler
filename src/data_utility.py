@@ -1,10 +1,13 @@
 # Author: Jared Contant
 # Since: 2026-05-06
-# Description: Handles the Excel operations for reading tour guides from an availability list
+# Description: Handles the Excel operations for reading tour guides from an availability list and 
+#              sending scheduled tour times back to an excel file
 
 import openpyxl
 from tour_guide import TourGuide
+from tour_time import TourTime
 from settings import AVAIL_FORM_PATH, AVAIL_SPLIT_CHAR, EMAIL_COL, AVAIL_COL, NAME_COL
+from settings import OUT_DATA_PATH
 
 def get_tour_guides() -> list[TourGuide]:
     """Gets a list of tour guides based on the availability form, turning the data into a list of 
@@ -35,3 +38,26 @@ def get_tour_guides() -> list[TourGuide]:
     print("[INFO] " + str(len(guides)) + " tour guides discovered!")
     
     return guides
+
+def generate_out_excel(times: list[TourTime]) -> None:
+    book = openpyxl.Workbook()
+    sheet = book.active
+    
+    print("[INFO] Generating excel...")
+    max_num_guides = 0
+    for time in times:
+        max_num_guides = max(max_num_guides, time.num_guides_assigned())
+    
+    # Set up guide labels
+    for i in range(max_num_guides):
+        sheet.cell(1, 2 + i, f"Guide {i + 1}") # type: ignore
+    
+    # Set up tour time labels and guides
+    for i in range(len(times)):
+        sheet.cell(2 + i * 2, 1, times[i].get_time_date()) # type: ignore
+        for j in range(len(times[i].get_assigned_guides())):
+            sheet.cell(2 + i * 2, j + 2, times[i].get_assigned_guides()[j].get_last_first()) # type: ignore
+    
+    print("[INFO] Done generating excel!")
+    book.save(OUT_DATA_PATH)
+    print("[INFO] File successfully saved at " + OUT_DATA_PATH + "\n\n")

@@ -57,6 +57,18 @@ class TourGuide:
         return f"{self.name} ({self.email})"
     
     
+    def get_last_first(self) -> str:
+        """Gets this TourGuide's name in last, first format.
+
+        Returns:
+            str: This guide's name in last, first format.
+        """
+        word_list = self.name.split(" ")
+        name = word_list[-1:][0] + ", "
+        name += " ".join(word_list[:-1])
+        return name
+        
+    
     def get_data(self) -> str:
         return f"Tour Guide: {str(self)}\nAssigned tour times: {self.assigned_times}"
 
