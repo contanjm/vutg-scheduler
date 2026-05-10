@@ -29,8 +29,8 @@ def get_tour_guides() -> list[TourGuide]:
         # Note that this line may be edited to allow for restriction based on if the guide is 
         # allowed to give a co-lead
         if row[NAME_COL].value is not None:
-            guides.append(TourGuide(str(row[NAME_COL].value), str(row[EMAIL_COL].value), 
-                                    availability, True))
+            guides.append(TourGuide(str(row[NAME_COL].value).strip(), 
+                                    str(row[EMAIL_COL].value).strip(), availability, True))
     
     print("[INFO] " + str(len(guides)) + " tour guides discovered!")
     
