@@ -37,6 +37,18 @@ class Schedule:
         return self.__times
     
     
+    def __get_highest_score(self, candidates: list[TourTime]) -> TourTime:
+        high_score = candidates[0].get_capacity_score()
+        hs_candidate = candidates[0]
+        
+        for candidate in candidates:
+            if candidate.get_capacity_score() > high_score:
+                high_score = candidate.get_capacity_score()
+                hs_candidate = candidate
+        
+        return hs_candidate
+    
+    
     def run(self) -> None:
         print("[INFO] Scheduling process started...")
         queue = GuideQueue(self.__guides)
@@ -73,24 +85,18 @@ class Schedule:
                 else:
                     # The tricky part: Which candidate needs us most?
                     assigned = False
+                    
+                    # If the candidate is empty, then add us there. They really need it.
                     for candidate in candidates:
-                        if (candidate.is_empty() or 
-                            candidate.get_group_size() > self.__max_group_size):
+                        if candidate.is_empty():
                             # If the candidate has groups that exceed the max size, then assign us
                             candidate.assign_guide(guide)
                             assigned = True
+                            break
                     
                     if not assigned:
-                        for candidate in candidates:
-                            if candidate.get_group_size() > self.__min_group_size:
-                                # If the time isn't overloaded, then we can add someone
-                                candidate.assign_guide(guide)
-                                assigned = True
-                    
-                    if not assigned:
-                        # All the times are overloaded, so stick them anywhere
-                        candidates[0].assign_guide(guide)
-            
+                        self.__get_highest_score(candidates).assign_guide(guide)
+                        
             print(f"[INFO] Guides assigned for round {round}!")
         print("[INFO] Scheduling completed!")
         print("[INFO] Verifying staffing levels...")
@@ -120,7 +126,10 @@ class Schedule:
     
 # -------------------------------END FUNCTION SECTION-------------------------------
 
-sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, get_tour_guides(), get_tour_times())
+guides = get_tour_guides()
+times = get_tour_times()
+
+sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, guides, times)
 sch.run()
 
 print("\n\n")
