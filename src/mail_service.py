@@ -118,7 +118,8 @@ class EmailBatch:
     """A class which holds a batch of Messages based on the passed TourGuide and TourTime objects.
     Has the capability to show and send the messages when generated.
     """
-    def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], mode: int) -> None:
+    def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], mode: int,
+                 attachments: list[str]=[]) -> None:
         """Creates a new email batch to be sent to guides with varying messages and mode types. 
         The tour times and tour guides lists should contain all guides and times, as any 
         differences may create discreppancies in how the emails are rendered. The creation of one 
@@ -138,6 +139,8 @@ class EmailBatch:
             tour_times (list[TourTime]): All tour times used in the schedule.
             tour_guides (list[TourGuide]): All tour guides which were scheduled.
             mode (int): The mode in which to format the email batch (0 or 1).
+            attachments (list[str]): Paths to attachments which should be added to all messages 
+            in the batch. Defaults to [].
 
         Raises:
             Exception: If the mode does not exactly match 1 or 0
@@ -145,6 +148,7 @@ class EmailBatch:
         self.tour_times = tour_times
         self.tour_guides = tour_guides
         self.mode = mode
+        self.attachments = attachments
         self.__messages: list[Message] = []
         
         if self.mode == 0:
@@ -164,8 +168,10 @@ class EmailBatch:
         for guide in self.tour_guides:
             times = ", ".join(guide.assigned_times)
             
-            self.__messages.append(Message(TO_GUIDE_SUBJECT, get_to_guide_body(guide.name, times), 
-                                         guide.email))
+            msg = Message(TO_GUIDE_SUBJECT, get_to_guide_body(guide.name, times), guide.email)
+            for attachment in self.attachments:
+                msg.add_attachment(attachment)
+            self.__messages.append(msg)
     
     
     def __generate_time_messages(self) -> None:
@@ -173,8 +179,11 @@ class EmailBatch:
         message to the self.messages list for further use.
         """
         for time in self.tour_times:
-            self.__messages.append(Message(TO_TIME_SUBJECT, get_to_time_body(time.get_time_date()), 
-                                         time.get_emails(), CC_FIELD_EMAILS))
+            msg = Message(TO_TIME_SUBJECT, get_to_time_body(time.get_time_date()), 
+                          time.get_emails(), CC_FIELD_EMAILS)
+            for attachment in self.attachments:
+                msg.add_attachment(attachment)
+            self.__messages.append(msg)
 
     
     def show_all(self) -> None:

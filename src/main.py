@@ -6,6 +6,7 @@
 from tour_guide import TourGuide, GuideQueue
 from tour_time import TourTime, get_tour_times
 from data_utility import get_tour_guides, generate_out_excel
+from mail_service import EmailBatch
 
 from settings import TARGET_NUM_TIMES, MAX_GROUP_SIZE, MIN_GROUP_SIZE
 
@@ -132,7 +133,23 @@ def get_yes_no_response(message: str) -> bool:
         raw = input(message).strip().lower()
     
     return raw[0:1] == "y"
- 
+
+
+def get_option_list(options: list[str]) -> int:
+    print("Options:")
+    for i in range(len(options)):
+        print(f"{i}: {options[i]}")
+    
+    raw = input(f"Please select an option(1-{len(options)}): ")
+    raw = raw.strip()
+    
+    while not (raw.isdigit() and int(raw) < len(options) and int(raw) > 0):
+        print("Please select an integer option only in the given range!")
+        raw = input(f"Please select an option(1-{len(options)}): ")
+        raw = raw.strip()
+    
+    return int(raw)
+    
 # -------------------------------END FUNCTION SECTION-------------------------------
 
 guides = get_tour_guides()
@@ -155,3 +172,30 @@ if not goto_excel:
 
 print("\n")
 generate_out_excel(times)
+
+goto_email = get_yes_no_response("Would you like to proceed to email generation? (y/n): ")
+
+if not goto_email:
+    print("\nGoodbye!")
+    print("[INFO] Session terminated")
+    
+email_type = 0
+
+if TARGET_NUM_TIMES > 1:
+    print("[INFO] Email format autoselect: All guides recieve an email\n")
+else:
+    email_type = get_option_list(["All guides recieve an email", "All tour times recieve an email"])
+
+print("\n[INFO] Generating emails...")
+batch = EmailBatch(times, guides, email_type)
+print("[INFO] Emails generated!\n")
+
+email_delivery = get_option_list(["Show emails in Outlook", "Send emails automatically"])
+
+print("\n[INFO] Proceeding to email delivery...")
+if email_delivery == 0:
+    batch.show_all()
+else:
+    batch.send_all()
+
+print("[INFO] Email delivery complete! Goodbye!\n")
