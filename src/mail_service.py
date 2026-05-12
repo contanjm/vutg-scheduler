@@ -8,6 +8,9 @@ from tour_time import TourTime
 from appscript import app, k
 from mactypes import Alias
 
+from settings import TO_TIME_SUBJECT, TO_GUIDE_SUBJECT, TO_FIELD_EMAILS, CC_FIELD_EMAILS
+from settings import get_to_guide_body, get_to_time_body
+
 
 class Outlook:
     def __init__(self) -> None:
@@ -109,3 +112,81 @@ class Message:
         """
         self.msg.send()
         self.sent = True
+
+
+class EmailBatch:
+    """A class which holds a batch of Messages based on the passed TourGuide and TourTime objects.
+    Has the capability to show and send the messages when generated.
+    """
+    def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], mode: int) -> None:
+        """Creates a new email batch to be sent to guides with varying messages and mode types. 
+        The tour times and tour guides lists should contain all guides and times, as any 
+        differences may create discreppancies in how the emails are rendered. The creation of one 
+        batch does not show or send the messages, which must be accomplished via a separate method 
+        call. There are two modes for an email batch:
+        
+        Mode 0: An email is sent to each tour guide which displays the tour times they have been
+        assigned. No additional cc recipients are included. Only the assigned guide will get the 
+        email.
+        
+        Mode 1: An email is sent to each tour time, with each assigned guide placed in the "to" 
+        recipient field and all specified cc recipients included.
+        
+        Any mode not mentioned will raise an exception.
+
+        Args:
+            tour_times (list[TourTime]): All tour times used in the schedule.
+            tour_guides (list[TourGuide]): All tour guides which were scheduled.
+            mode (int): The mode in which to format the email batch (0 or 1).
+
+        Raises:
+            Exception: If the mode does not exactly match 1 or 0
+        """
+        self.tour_times = tour_times
+        self.tour_guides = tour_guides
+        self.mode = mode
+        self.__messages: list[Message] = []
+        
+        if self.mode == 0:
+            # All guides receive an email
+            self.__generate_guide_messages()
+        elif self.mode == 1:
+            # All tour times receive an email
+            self.__generate_time_messages()
+        else:
+            raise Exception(f"{self.mode} is not a valid email batch type (1, 2)!")
+    
+    
+    def __generate_guide_messages(self) -> None:
+        """Generates a message for all tour guides containing their tour times, then adds that 
+        message to the self.messages list for further use.
+        """
+        for guide in self.tour_guides:
+            times = ", ".join(guide.assigned_times)
+            
+            self.__messages.append(Message(TO_GUIDE_SUBJECT, get_to_guide_body(guide.name, times), 
+                                         guide.email))
+    
+    
+    def __generate_time_messages(self) -> None:
+        """Generates a message for all tour times containing that information, then adds that 
+        message to the self.messages list for further use.
+        """
+        for time in self.tour_times:
+            self.__messages.append(Message(TO_TIME_SUBJECT, get_to_time_body(time.get_time_date()), 
+                                         time.get_emails(), CC_FIELD_EMAILS))
+
+    
+    def show_all(self) -> None:
+        """Shows all of the messages in this batch as Outlook windows for further use.
+        """
+        for message in self.__messages:
+            message.show()
+    
+    
+    def send_all(self) -> None:
+        """Sends all of the messages in this batch.
+        """
+        for message in self.__messages:
+            message.send()
+            

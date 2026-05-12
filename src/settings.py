@@ -26,6 +26,39 @@ AVAIL_COL = 6
 
 OUT_DATA_PATH = "out/tour_times.xlsx"
 
+
+# -----------------------------------EMAIL INFORMATION-----------------------------------
+
+TO_TIME_SUBJECT = "Your New Tour Time!"
+
+def get_to_time_body(time_text: str) -> str:
+    return "Hi everyone!<br><br>Without further ado, we're happy to announce that your tour \
+time for the fall 2026 semester will be: <b>" + time_text + "</b><br><br>Please let Jared \
+or anyone on C-Team know if you have any questions, or if you can no longer make this time. \
+Also, <b>PLEASE</b> let us know if you can't make your time throughout the semester and we'll do \
+our best to find you a new time.<br><br>That's it from us for now! C-Team adores you all!<br>\
+Jared, Annie, Gwyn, Natalie, and Maya"
+
+TO_FIELD_EMAILS = ["jared.m.contant@vanderbilt.edu"]
+
+CC_FIELD_EMAILS = [
+    "megan.vargas@vanderbilt.edu", 
+    "naomi.porter@vanderbilt.edu",
+    "anna.r.mcguire@vanderbilt.edu",
+    "natalie.f.do.amaral@vanderbilt.edu",
+    "gwyneth.l.frei@vanderbilt.edu",
+    "maya.t.eid@vanderbilt.edu"]
+
+TO_GUIDE_SUBJECT = "Your Assigned Tour Times!"
+
+def get_to_guide_body(guide_name: str, times: str) -> str:
+    return "Hi!<br><br>This email contains your tour time information for the Fall 2026 semester. \
+Get hype!<br>Here is the information on file:<br><br>Name: <b>" + guide_name + "</b><br>Assigned \
+tour times: <b>" + times + "</b><br><br>Please let Jared (or anyone on C-Team) know <b>as soon as \
+possible</b> if your schedule changes. We'll do our best to find you other times that work. \
+<br><br>That's it from us for now! Please reach out if you need anything!<br>Jared, Annie, Gwyn, \
+Natalie and Maya"
+
 # ---------------------------------TOUR TIME INFORMATION--------------------------------
 
 TOUR_DATA = [
