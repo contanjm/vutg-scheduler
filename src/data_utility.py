@@ -60,4 +60,4 @@ def generate_out_excel(times: list[TourTime]) -> None:
     
     print("[INFO] Done generating excel!")
     book.save(OUT_DATA_PATH)
-    print("[INFO] File successfully saved at " + OUT_DATA_PATH + "\n\n")
+    print("[INFO] File successfully saved at " + OUT_DATA_PATH + "!")
