@@ -138,17 +138,17 @@ def get_yes_no_response(message: str) -> bool:
 def get_option_list(options: list[str]) -> int:
     print("Options:")
     for i in range(len(options)):
-        print(f"{i}: {options[i]}")
+        print(f"{i + 1}: {options[i]}")
     
-    raw = input(f"Please select an option(1-{len(options)}): ")
+    raw = input(f"Please select an option (1 - {len(options)}): ")
     raw = raw.strip()
     
-    while not (raw.isdigit() and int(raw) < len(options) and int(raw) > 0):
+    while not (raw.isdigit() and int(raw) <= len(options) and int(raw) > 0):
         print("Please select an integer option only in the given range!")
-        raw = input(f"Please select an option(1-{len(options)}): ")
+        raw = input(f"Please select an option (1 - {len(options)}): ")
         raw = raw.strip()
     
-    return int(raw)
+    return int(raw) - 1
     
 # -------------------------------END FUNCTION SECTION-------------------------------
 
@@ -173,7 +173,7 @@ if not goto_excel:
 print("\n")
 generate_out_excel(times)
 
-goto_email = get_yes_no_response("Would you like to proceed to email generation? (y/n): ")
+goto_email = get_yes_no_response("\nWould you like to proceed to email generation? (y/n): ")
 
 if not goto_email:
     print("\nGoodbye!")
@@ -182,7 +182,7 @@ if not goto_email:
 email_type = 0
 
 if TARGET_NUM_TIMES > 1:
-    print("[INFO] Email format autoselect: All guides recieve an email\n")
+    print("\n[INFO] Email format autoselect: All guides recieve an email\n")
 else:
     email_type = get_option_list(["All guides recieve an email", "All tour times recieve an email"])
 
@@ -196,6 +196,11 @@ print("\n[INFO] Proceeding to email delivery...")
 if email_delivery == 0:
     batch.show_all()
 else:
-    batch.send_all()
+    confirm_send = get_yes_no_response("Please confirm you'd like to send all emails immediately \
+(y/n): ")
+    if confirm_send:
+        batch.send_all()
+    else:
+        print("[INFO] Email delivery aborted. Goodbye!\n")
 
 print("[INFO] Email delivery complete! Goodbye!\n")
