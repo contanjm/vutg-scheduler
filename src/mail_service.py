@@ -8,7 +8,7 @@ from tour_time import TourTime
 from appscript import app, k
 from mactypes import Alias
 
-from settings import TO_TIME_SUBJECT, TO_GUIDE_SUBJECT, TO_FIELD_EMAILS, CC_FIELD_EMAILS
+from settings import TO_TIME_SUBJECT, TO_GUIDE_SUBJECT, CC_FIELD_EMAILS
 from settings import get_to_guide_body, get_to_time_body
 
 

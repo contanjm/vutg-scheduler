@@ -39,9 +39,8 @@ Also, <b>PLEASE</b> let us know if you can't make your time throughout the semes
 our best to find you a new time.<br><br>That's it from us for now! C-Team adores you all!<br>\
 Jared, Annie, Gwyn, Natalie, and Maya"
 
-TO_FIELD_EMAILS = ["jared.m.contant@vanderbilt.edu"]
-
 CC_FIELD_EMAILS = [
+    "jared.m.contant@vanderbilt.edu",
     "megan.vargas@vanderbilt.edu", 
     "naomi.porter@vanderbilt.edu",
     "anna.r.mcguire@vanderbilt.edu",
