@@ -29,7 +29,7 @@ class TourTime:
         self.id = id
         self.time = time
         self.date = date
-        self.times_given = None
+        self.times_given = times_given
         self.max_visitors = max_visitors
         self.exclude_ids = exclude_ids
         self.__guides_assigned: list[TourGuide] = []
