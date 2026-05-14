@@ -152,8 +152,20 @@ def get_option_list(options: list[str]) -> int:
     
 # -------------------------------END FUNCTION SECTION-------------------------------
 
+print("Welcome to the tour guide scheduler! Now proceeding to data gathering...")
+print("[INFO] Getting tour guides and times data...")
+
 guides = get_tour_guides()
 times = get_tour_times()
+
+print(f"[INFO] Discovered {len(guides)} tour guides and {len(times)} tour times!")
+print("Please verify that all of the above information is correct and matches your records.\n")
+
+goto_schedule = get_yes_no_response("Are you sure you'd like to proceed to scheduling? (y/n): ")
+
+if not goto_schedule:
+    print("[INFO] Scheduling aborted. Goodbye!")
+    exit(0)
 
 sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, guides, times)
 sch.run()
@@ -200,7 +212,6 @@ else:
 (y/n): ")
     if confirm_send:
         batch.send_all()
+        print("[INFO] Email delivery complete! Goodbye!\n")
     else:
         print("[INFO] Email delivery aborted. Goodbye!\n")
-
-print("[INFO] Email delivery complete! Goodbye!\n")
