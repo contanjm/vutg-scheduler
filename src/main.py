@@ -169,13 +169,16 @@ if not goto_schedule:
 
 sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, guides, times)
 sch.run()
+print("\n")
 
-print("\n\n")
-for time in times:
-    print(str(time) + "\n")
+include_preview = get_yes_no_response(
+    "Would you like to preview all tour times in console? (y/n): ")
+
+if include_preview:
+    for time in times:
+        print(str(time) + "\n")
     
-print("\nPlease verify the correctness of the tour times before proceeding to excel generation.")
-goto_excel = get_yes_no_response("Are you sure you want to continue to Excel generation? (y/n): ")
+goto_excel = get_yes_no_response("\nDo you want to continue to Excel generation? (y/n): ")
 
 if not goto_excel:
     print("\nGoodbye!")
@@ -185,11 +188,13 @@ if not goto_excel:
 print("\n")
 generate_out_excel(times)
 
+print("\nPlease verify the correctness of the tour times before proceeding to email generation.")
 goto_email = get_yes_no_response("\nWould you like to proceed to email generation? (y/n): ")
 
 if not goto_email:
     print("\nGoodbye!")
     print("[INFO] Session terminated")
+    exit(0)
     
 email_type = 0
 
