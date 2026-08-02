@@ -6,13 +6,18 @@
 class TourGuide:
     """A mainly data-focused class which represents a tour guide for scheduling.
     """
-    def __init__(self, name: str, email: str, availabile_times=[], allowed_colead=True) -> None:
+    def __init__(self, name: str, email: str, availabile_times=[], allowed_colead=True, 
+                 non_avail_saturdays: list[str]=[], saturday_rank: list[str]=[]) -> None:
         self.name = name
         self.email = email
         self.availabile_times = list(availabile_times)
         self.allowed_colead = allowed_colead
+        self.non_avail_saturdays = non_avail_saturdays
         self.assigned_times = []
         self.assigned_ids = []
+        self.assigned_saturdays = []
+        self.assigned_saturday_ids = []
+        self.saturday_rank = saturday_rank
     
     
     def num_available_times(self) -> int:
@@ -25,6 +30,14 @@ class TourGuide:
                 return True
 
         return False
+    
+    
+    def is_available_saturday(self, time: str) -> bool:
+        for t in self.non_avail_saturdays:
+            if t == time:
+                return False
+        
+        return True
     
     
     def __eq__(self, other) -> bool:
@@ -40,12 +53,16 @@ class TourGuide:
     def __lt__(self, other) -> bool:
         if not isinstance(other, self.__class__):
             print(f"[ERROR] Critical: attempted to verify TourGuide < {other.__class__}")
-            exit(1)
+            raise TypeError("Type mismatch between TourGuide and other object.")
         return self.num_available_times() < other.num_available_times()
     
     
-    def is_assigned(self) -> bool:
+    def is_unassigned(self) -> bool:
         return len(self.assigned_times) == 0
+    
+    
+    def is_assigned_saturday(self) -> bool:
+        return len(self.assigned_saturday_ids) == 0
     
     
     def __str__(self) -> str:
@@ -98,7 +115,7 @@ class GuideQueue:
        
     
     def __merge_sort(self, lst: list[TourGuide], left: int, right: int) -> None:
-        if left < right:
+        if left <= right:
             mid = left + ((right - left) // 2)
             self.__merge_sort(lst, left, mid)
             self.__merge_sort(lst, mid + 1, right)

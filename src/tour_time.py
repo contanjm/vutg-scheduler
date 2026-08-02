@@ -3,7 +3,7 @@
 # Description: Contains the data about each tour time needed to accomplish scheduling.
 
 from tour_guide import TourGuide
-from settings import MAX_GROUP_SIZE, TOUR_DATA
+from settings import MAX_GROUP_SIZE, TOUR_DATA, ENABLE_SATURDAY, TOUR_DATA_SATURDAY, MIN_GROUP_SIZE
 
 
 class TourTime:
@@ -47,6 +47,12 @@ class TourTime:
         return False
     
     
+    def assign_guide_saturday(self, guide: TourGuide) -> None:
+        self.__guides_assigned.append(guide)
+        guide.assigned_saturday_ids.append(self.id)
+        guide.assigned_saturdays.append(self.get_time_date())
+    
+    
     def is_assignment_allowed(self, guide: TourGuide) -> bool:
         """Ensures that we are allowed to add a specific tour guide by checking that none of the 
         guide's pre-existing assignments fall our exclude list.
@@ -59,7 +65,7 @@ class TourTime:
             otherwise.
         """
         # If the guide is not assigned, then we can't be on the excluded list
-        if not guide.is_assigned(): return True
+        if guide.is_unassigned(): return True
         
         # Else, check that we don't restrict any of the previously assigned ids
         for bad_id in self.exclude_ids:
@@ -85,14 +91,13 @@ class TourTime:
     def __remove_guide(self, index: int) -> TourGuide:
         # Handle index out of bounds error
         if index >= len(self.__guides_assigned):
-            print(f"[ERROR] Index {index} out of bounds for list length \
+            raise IndexError(f"[ERROR] Index {index} out of bounds for list length \
                 {len(self.__guides_assigned)} when attempting to remove a guide as assigned.")
-            exit(1)
         
         # Remove the time entry from the guide's list
         guide: TourGuide = self.__guides_assigned[index]
         for time_entry in guide.assigned_times:
-            if time_entry is self.get_time_date():
+            if time_entry == self.get_time_date():
                 guide.assigned_times.remove(time_entry)
                 guide.assigned_ids.remove(self.id)
         
@@ -150,7 +155,7 @@ class TourTime:
                 if guide.email == to_check:
                     return True
             return False
-        elif type(to_check) is TourGuide:
+        elif isinstance(to_check, TourGuide):
             return to_check in self.__guides_assigned
         else: 
             print("[WARN] Type passed to has_assigned is not of string or Tour Guide type. \
@@ -180,9 +185,29 @@ class TourTime:
             float: The ratio of the current guide load to the maximum allowed guide load for this 
             tour time.
         """
-        if self.num_guides_assigned == 0:
+        if self.num_guides_assigned() == 0:
             return float("inf")
         return self.get_group_size() / MAX_GROUP_SIZE
+    
+    
+    def is_understaffed(self) -> bool:
+        """Determines if this tour time is understaffed by checking if the tour group size exceeds
+        the maximum set out by the MAX_GROUP_SIZE constant.
+
+        Returns:
+            bool: True if this tour is understaffed, False otherwise.
+        """
+        return self.get_group_size() > MAX_GROUP_SIZE
+    
+    
+    def is_overstaffed(self) -> bool:
+        """Determines if this tour time is overstaffed by checking if the tour group size is less
+        than the minimum allowed size.
+
+        Returns:
+            bool: True if the tour group is understaffed, False otherwise.
+        """
+        return self.get_group_size() < MIN_GROUP_SIZE
 
 
     def get_time_date(self) -> str:
@@ -221,17 +246,34 @@ class TourTime:
         return f"Tour time on {self.get_time_date()}\nAssigned guides ({self.num_guides_assigned()}): {self.get_guides_string()}"
 
 
-def get_tour_times() -> list[TourTime]:
+def get_tour_times(get_saturday: bool=False) -> list[TourTime]:
     """Gets a list of TourTime objects loaded based on the data found in the TOUR_DATA constant 
-    dictionary.
+    dictionary. May return the Saturday tour times instead if passed True.
+    
+    Args:
+        get_saturday (bool, optional): Forces this function to return the Saturday tour times 
+        instead, if enabled. Defaults to False.
+    
+    Raises:
+        RuntimeError: If the user is attempting to get the Saturday tour times and the 
+        ENABLE_SATURDAY flag is set to FALSE.
 
     Returns:
         list[TourTime]: A list containing all the new tour time objects.
     """
     times = []
     time: dict
-    for time in TOUR_DATA:
-        times.append(TourTime(time["id"], time["time"], time["date"], time["times_given"], 
-                              time["max_visitors"], time["exclude"]))
+    
+    if get_saturday:
+        if not ENABLE_SATURDAY:
+            raise RuntimeError("Cannot get Saturday tours unless the ENABLE_SATURDAY flag is enabled.")
+        
+        for time in TOUR_DATA_SATURDAY:
+            times.append(TourTime(time["id"], time["time"], time["date"], time["times_given"], 
+                                time["max_visitors"], time["exclude"]))
+    else:    
+        for time in TOUR_DATA:
+            times.append(TourTime(time["id"], time["time"], time["date"], time["times_given"], 
+                                time["max_visitors"], time["exclude"]))
     
     return times

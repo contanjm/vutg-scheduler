@@ -8,7 +8,7 @@ from tour_time import TourTime, get_tour_times
 from data_utility import get_tour_guides, generate_out_excel
 from mail_service import EmailBatch
 
-from settings import TARGET_NUM_TIMES, MAX_GROUP_SIZE, MIN_GROUP_SIZE
+from settings import TARGET_NUM_TIMES, ENABLE_SATURDAY, MAIN_DATA_PATH, SATURDAY_DATA_PATH
 
 # ---------------------------------FUNCTION SECTION---------------------------------
 
@@ -17,20 +17,25 @@ class Schedule:
     set parameters.
     """
     
-    def __init__(self, min_group_size: int, max_group_size: int, target_num_times: int, 
-                 guides: list[TourGuide], times: list[TourTime]) -> None:
-        self.__min_group_size = float(min_group_size)
-        self.__max_group_size = float(max_group_size)
-        self.__target_num_times = target_num_times
+    def __init__(self, guides: list[TourGuide], times: list[TourTime], 
+                 saturday_times: list[TourTime]) -> None:
         self.__guides = guides
         self.__balk_assign = []
         self.__times = times
+        self.__saturday_times = saturday_times
+        self.__saturday_map = self._create_time_map(self.__saturday_times)
         self.__done = False
         self.__understaffed_times = []
         self.__overstaffed_times = []
         
-        if self.__min_group_size > self.__max_group_size:
-            raise ValueError("Cannot set minimum group size greater than maximum group size.")
+        
+    def _create_time_map(self, time_list: list[TourTime]) -> dict[str, TourTime]:
+        mp = {}
+        
+        for time in time_list:
+            mp[time.time] = time
+        
+        return mp
     
     
     def get(self) -> list[TourTime]:
@@ -53,7 +58,7 @@ class Schedule:
     def run(self) -> None:
         print("[INFO] Scheduling process started...")
         queue = GuideQueue(self.__guides)
-        for round in range(self.__target_num_times):
+        for round in range(TARGET_NUM_TIMES):
             print(f"[INFO] Beginning assignment round {round}...")
             # New round of assigning guides to tour times
             queue.reset()
@@ -99,15 +104,15 @@ class Schedule:
                         self.__get_highest_score(candidates).assign_guide(guide)
                         
             print(f"[INFO] Guides assigned for round {round}!")
-        print("[INFO] Scheduling completed!")
+        print("[INFO] Time assignment completed!")
         print("[INFO] Verifying staffing levels...")
         
         # Gather data to ensure no tours are understaffed or overstaffed
         for tour_time in self.__times:
-            if tour_time.get_group_size() > self.__max_group_size:
+            if tour_time.is_understaffed():
                 self.__understaffed_times.append(tour_time)
                 print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
-            if tour_time.get_group_size() < self.__min_group_size:
+            if tour_time.is_overstaffed():
                 self.__overstaffed_times.append(tour_time)
                 print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
         
@@ -120,10 +125,89 @@ class Schedule:
         else:
             print("[INFO] All guides assigned!")
         
-        print("[INFO] Soultion verification complete! Scheduling complete!")
-
+        print("[INFO] Solution verification complete!")
+        
+        if self.__saturday_times != []:
+            self.__run_saturday()
+        
+        print("[INFO] Scheduling complete!")
         self.__done = True
     
+    
+    def __run_saturday(self):
+        print("\n[INFO] Saturday scheduling started...")
+        balked: list[TourGuide] = []
+        direct: list[TourGuide] = []
+        unable: list[TourGuide] = []
+        for guide in self.__guides:
+            assigned = False
+            
+            for time in guide.saturday_rank:
+                # Try to assign each guide to their top preference, then move down the list if the
+                # times are overstaffed
+                candidate = self.__saturday_map[time]
+                if not guide.is_available_saturday(time):
+                    continue
+                if candidate.is_understaffed():
+                    # If the time is understaffed, then assign and move on
+                    candidate.assign_guide_saturday(guide)
+                    assigned = True
+                    break
+            
+            if not assigned:
+                balked.append(guide)
+            
+        if len(balked) > 0:
+            print(f"[INFO] {len(balked)} guides could not be assigned to a Saturday on the first \
+round. Reassigning...")
+            for guide in balked:
+                assigned = False
+                for time in guide.saturday_rank:
+                    candidate = self.__saturday_map[time]
+                    if not guide.is_available_saturday(time):
+                        continue
+                    if not candidate.is_overstaffed():
+                        candidate.assign_guide_saturday(guide)
+                        assigned = True
+                        break
+                    # The time is overstaffed, so keep going down the preference list
+                
+                if not assigned:
+                    direct.append(guide)
+        
+        if len(direct) > 0:
+            # Now we just have to assign people to the first available time in preference order, 
+            # no matter its staffing level.
+            for guide in direct:
+                assigned = False
+                for time in guide.saturday_rank:
+                    candidate = self.__saturday_map[time]
+                    if not guide.is_available_saturday(time):
+                        continue
+                    candidate.assign_guide_saturday(guide)
+                    assigned = True
+                    break
+                
+                if not assigned:
+                    unable.append(guide)
+        
+        if len(unable) > 0:
+            for guide in unable:
+                print(f"[WARN] Unable to assign {guide.name} to a Saturday due to availability.")
+        
+        print("[INFO] Saturday time assignment completed!")
+        print("[INFO] Verifying staffing levels...")
+        
+        # Gather data to ensure no tours are understaffed or overstaffed
+        for tour_time in self.__saturday_times:
+            if tour_time.is_understaffed():
+                print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
+            if tour_time.is_overstaffed():
+                print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
+        
+        print("[INFO] Done verifying staffing levels!")
+        print("[INFO] Saturday scheduling complete!")
+                    
    
 def get_yes_no_response(message: str) -> bool:
     raw = input(message).strip().lower()
@@ -157,6 +241,11 @@ print("[INFO] Getting tour guides and times data...")
 
 guides = get_tour_guides()
 times = get_tour_times()
+saturday_times = []
+
+if ENABLE_SATURDAY:
+    saturday_times = get_tour_times(True)
+    print(f"[INFO-SAT] Discovered {len(saturday_times)} Saturday tour times!")
 
 print(f"[INFO] Discovered {len(guides)} tour guides and {len(times)} tour times!")
 print("Please verify that all of the above information is correct and matches your records.\n")
@@ -167,7 +256,7 @@ if not goto_schedule:
     print("[INFO] Scheduling aborted. Goodbye!")
     exit(0)
 
-sch = Schedule(MIN_GROUP_SIZE, MAX_GROUP_SIZE, TARGET_NUM_TIMES, guides, times)
+sch = Schedule(guides, times, saturday_times)
 sch.run()
 print("\n")
 
@@ -177,6 +266,10 @@ include_preview = get_yes_no_response(
 if include_preview:
     for time in times:
         print(str(time) + "\n")
+    if ENABLE_SATURDAY:
+        print("\nSaturday times:\n")
+        for time in saturday_times:
+            print(str(time) + "\n")
     
 goto_excel = get_yes_no_response("\nDo you want to continue to Excel generation? (y/n): ")
 
@@ -186,7 +279,11 @@ if not goto_excel:
     exit(0)
 
 print("\n")
-generate_out_excel(times)
+generate_out_excel(times, MAIN_DATA_PATH)
+
+if ENABLE_SATURDAY:
+    print("[INFO] Proceeding to Saturday excel generation...")
+    generate_out_excel(saturday_times, SATURDAY_DATA_PATH)
 
 print("\nPlease verify the correctness of the tour times before proceeding to email generation.")
 goto_email = get_yes_no_response("\nWould you like to proceed to email generation? (y/n): ")
@@ -200,11 +297,18 @@ email_type = 0
 
 if TARGET_NUM_TIMES > 1:
     print("\n[INFO] Email format autoselect: All guides recieve an email\n")
-else:
+elif not ENABLE_SATURDAY:
     email_type = get_option_list(["All guides recieve an email", "All tour times recieve an email"])
+else:
+    # For Saturdays, special email options are available.
+    email_type = get_option_list(
+        ["All tour times get an email, but Saturday assignments are sent out individually",
+        "All tour times get an email, including Saturdays (2 emails per guide)", 
+        "All tour guides get an email with Saturdays included in their personal list."]
+        ) + 2
 
 print("\n[INFO] Generating emails...")
-batch = EmailBatch(times, guides, email_type)
+batch = EmailBatch(times, guides, email_type, saturday_times)
 print("[INFO] Emails generated!\n")
 
 email_delivery = get_option_list(["Show emails in Outlook", "Send emails automatically"])
