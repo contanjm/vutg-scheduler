@@ -32,6 +32,26 @@ class TourGuide:
         return False
     
     
+    def is_available_saturday(self, time: str) -> bool:
+        for t in self.non_avail_saturdays:
+            if t == time:
+                return False
+            
+        return True
+    
+    
+    def get_saturday_rank(self, time: str) -> int:
+        for i in range(len(self.saturday_rank)):
+            if self.saturday_rank[i] == time:
+                return i
+        
+        return -1
+    
+    
+    def num_assigned_saturdays(self) -> int:
+        return len(self.assigned_saturday_ids)
+    
+    
     def __eq__(self, other) -> bool:
         if not isinstance(other, self.__class__):
             return False
@@ -107,7 +127,7 @@ class GuideQueue:
        
     
     def __merge_sort(self, lst: list[TourGuide], left: int, right: int) -> None:
-        if left <= right:
+        if left < right:
             mid = left + ((right - left) // 2)
             self.__merge_sort(lst, left, mid)
             self.__merge_sort(lst, mid + 1, right)

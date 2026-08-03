@@ -1,216 +1,18 @@
 # Author: Jared Contant
 # Since: 2026-05-07
-# Description: Contains the data about each tour time needed to accomplish scheduling.
+# Description: Contains simple UI helper methods and runs the schedule program.
 
-
-from tour_guide import TourGuide, GuideQueue
-from tour_time import TourTime, get_tour_times
+from tour_time import get_tour_times, TourTime
+from tour_guide import TourGuide
 from data_utility import get_tour_guides, generate_out_excel
 from mail_service import EmailBatch
+from schedule import Schedule
 
 from settings import TARGET_NUM_TIMES, MAIN_DATA_PATH
-from settings import ENABLE_SATURDAY, SATURDAY_DATA_PATH, ALLOW_UNDERSTAFFED_SATURDAYS
+from settings import ENABLE_SATURDAY, SATURDAY_DATA_PATH
+
 
 # ---------------------------------FUNCTION SECTION---------------------------------
-
-class Schedule:
-    """A class that represents one generated schedule given the input tour guides, tour times, and 
-    set parameters.
-    """
-    
-    def __init__(self, guides: list[TourGuide], times: list[TourTime], 
-                 saturday_times: list[TourTime]) -> None:
-        self.__guides = guides
-        self.__balk_assign = []
-        self.__times = times
-        self.__saturday_times = saturday_times
-        self.__saturday_map = self._create_time_map(self.__saturday_times)
-        self.__done = False
-        self.__understaffed_times = []
-        self.__overstaffed_times = []
-        
-        
-    def _create_time_map(self, time_list: list[TourTime]) -> dict[str, TourTime]:
-        mp = {}
-        
-        for time in time_list:
-            mp[time.time] = time
-        
-        return mp
-    
-    
-    def get(self) -> list[TourTime]:
-        if not self.__done: return []
-        return self.__times
-    
-    
-    def __get_highest_score(self, candidates: list[TourTime]) -> TourTime:
-        high_score = candidates[0].get_capacity_score()
-        hs_candidate = candidates[0]
-        
-        for candidate in candidates:
-            if candidate.get_capacity_score() > high_score:
-                high_score = candidate.get_capacity_score()
-                hs_candidate = candidate
-        
-        return hs_candidate
-    
-    
-    def run(self) -> None:
-        print("[INFO] Scheduling process started...")
-        queue = GuideQueue(self.__guides)
-        for round in range(TARGET_NUM_TIMES):
-            print(f"[INFO] Beginning assignment round {round}...")
-            # New round of assigning guides to tour times
-            queue.reset()
-            
-            while not queue.is_empty():
-                # Our goal is now to assign this guide to a tour time for which they are 
-                # available.
-                guide = queue.pop()
-                candidates: list[TourTime] = []
-                
-                if guide in self.__balk_assign:
-                    continue
-                
-                # Get all the candidates this guide COULD possibly be assigned to 
-                # (i.e. is available at this time, does not prevent us from being assigned, and 
-                # does not already have us as assigned)
-                for tour_time in self.__times:
-                    if (guide.is_available(tour_time.time) and 
-                        tour_time.is_assignment_allowed(guide) and 
-                        not tour_time.has_assigned(guide)):
-                        # assignment allowed for this tour time, so keep it around
-                        candidates.append(tour_time)
-                
-                if len(candidates) == 0:
-                    print(f"[WARN] Unable to assign {guide.name} at round {round} and " +
-                        "following due to no allowed times remaining.")
-                    self.__balk_assign.append(guide)
-                elif len(candidates) == 1:
-                    candidates[0].assign_guide(guide)
-                else:
-                    # The tricky part: Which candidate needs us most?
-                    assigned = False
-                    
-                    # If the candidate is empty, then add us there. They really need it.
-                    for candidate in candidates:
-                        if candidate.is_empty():
-                            # If the candidate has groups that exceed the max size, then assign us
-                            candidate.assign_guide(guide)
-                            assigned = True
-                            break
-                    
-                    if not assigned:
-                        self.__get_highest_score(candidates).assign_guide(guide)
-                        
-            print(f"[INFO] Guides assigned for round {round}!")
-        print("[INFO] Time assignment completed!")
-        print("[INFO] Verifying staffing levels...")
-        
-        # Gather data to ensure no tours are understaffed or overstaffed
-        for tour_time in self.__times:
-            if tour_time.is_understaffed():
-                self.__understaffed_times.append(tour_time)
-                print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
-            if tour_time.is_overstaffed():
-                self.__overstaffed_times.append(tour_time)
-                print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
-        
-        print("[INFO] Done verifying staffing levels!")
-        print("[INFO] Checking all guides assigned...")        
-        
-        if len(self.__balk_assign) != 0:
-            print(f"[WARN] {len(self.__balk_assign)} guides could not be assigned due to " +
-                "un-assignable tour times. See warnings for more information.")
-        else:
-            print("[INFO] All guides assigned!")
-        
-        print("[INFO] Solution verification complete!")
-        
-        if self.__saturday_times != []:
-            self.__run_saturday()
-        
-        print("[INFO] Scheduling complete!")
-        self.__done = True
-    
-    
-    def __run_saturday(self):
-        print("\n[INFO] Saturday scheduling started...")
-        balked: list[TourGuide] = []
-        direct: list[TourGuide] = []
-        unable: list[TourGuide] = []
-        for guide in self.__guides:
-            assigned = False
-            
-            for time in guide.saturday_rank:
-                # Try to assign each guide to their top preference, then move down the list if the
-                # times are overstaffed
-                candidate = self.__saturday_map[time]
-                if not candidate.is_assignment_allowed(guide):
-                    # If we're on the Saturday exclude list, then skip
-                    continue
-                if candidate.is_understaffed():
-                    # If the time is understaffed, then assign and move on
-                    candidate.assign_guide(guide)
-                    assigned = True
-                    break
-            
-            if not assigned:
-                balked.append(guide)
-            
-        if len(balked) > 0:
-            print(f"[INFO] {len(balked)} guides could not be assigned to a Saturday on the first \
-round. Reassigning...")
-            for guide in balked:
-                assigned = False
-                for time in guide.saturday_rank:
-                    candidate = self.__saturday_map[time]
-                    if not candidate.is_assignment_allowed(guide):
-                        continue
-                    if not candidate.is_overstaffed():
-                        candidate.assign_guide(guide)
-                        assigned = True
-                        break
-                    # The time is overstaffed, so keep going down the preference list
-                
-                if not assigned:
-                    direct.append(guide)
-        
-        if len(direct) > 0:
-            # Now we just have to assign people to the first available time in preference order, 
-            # no matter its staffing level.
-            for guide in direct:
-                assigned = False
-                for time in guide.saturday_rank:
-                    candidate = self.__saturday_map[time]
-                    if not candidate.is_assignment_allowed(guide):
-                        continue
-                    candidate.assign_guide(guide)
-                    assigned = True
-                    break
-                
-                if not assigned:
-                    unable.append(guide)
-        
-        if len(unable) > 0:
-            for guide in unable:
-                print(f"[WARN] Unable to assign {guide.name} to a Saturday due to availability.")
-        
-        print("[INFO] Saturday time assignment completed!")
-        print("[INFO] Verifying staffing levels...")
-        
-        # Gather data to ensure no tours are understaffed or overstaffed
-        for tour_time in self.__saturday_times:
-            if tour_time.is_understaffed():
-                print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
-            if tour_time.is_overstaffed():
-                print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
-        
-        print("[INFO] Done verifying staffing levels!")
-        print("[INFO] Saturday scheduling complete!")
-                    
-   
 def get_yes_no_response(message: str) -> bool:
     raw = input(message).strip().lower()
     
@@ -243,7 +45,7 @@ print("[INFO] Getting tour guides and times data...")
 
 guides = get_tour_guides()
 times = get_tour_times()
-saturday_times = []
+saturday_times: list[TourTime] = []
 
 if ENABLE_SATURDAY:
     saturday_times = get_tour_times(True)

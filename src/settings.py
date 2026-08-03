@@ -40,6 +40,9 @@ SATURDAY_UNAVAIL_COL = 7
 # OPTIONAL: The column where Saturday tours are ranked (one-based).
 SATURDAY_RANK_COL = 8
 
+# Optional: If set to False, will assign guides until all Saturdays are staffed.
+ALLOW_UNDERSTAFFED_SATURDAYS = True
+
 # --------------------------------DATA OUTPUT INFORMATION--------------------------------
 
 # The path where the tour time Excel sheet should be located.
