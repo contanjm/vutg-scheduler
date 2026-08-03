@@ -8,7 +8,8 @@ from tour_time import TourTime, get_tour_times
 from data_utility import get_tour_guides, generate_out_excel
 from mail_service import EmailBatch
 
-from settings import TARGET_NUM_TIMES, ENABLE_SATURDAY, MAIN_DATA_PATH, SATURDAY_DATA_PATH
+from settings import TARGET_NUM_TIMES, MAIN_DATA_PATH
+from settings import ENABLE_SATURDAY, SATURDAY_DATA_PATH, ALLOW_UNDERSTAFFED_SATURDAYS
 
 # ---------------------------------FUNCTION SECTION---------------------------------
 
@@ -146,11 +147,12 @@ class Schedule:
                 # Try to assign each guide to their top preference, then move down the list if the
                 # times are overstaffed
                 candidate = self.__saturday_map[time]
-                if not guide.is_available_saturday(time):
+                if not candidate.is_assignment_allowed(guide):
+                    # If we're on the Saturday exclude list, then skip
                     continue
                 if candidate.is_understaffed():
                     # If the time is understaffed, then assign and move on
-                    candidate.assign_guide_saturday(guide)
+                    candidate.assign_guide(guide)
                     assigned = True
                     break
             
@@ -164,10 +166,10 @@ round. Reassigning...")
                 assigned = False
                 for time in guide.saturday_rank:
                     candidate = self.__saturday_map[time]
-                    if not guide.is_available_saturday(time):
+                    if not candidate.is_assignment_allowed(guide):
                         continue
                     if not candidate.is_overstaffed():
-                        candidate.assign_guide_saturday(guide)
+                        candidate.assign_guide(guide)
                         assigned = True
                         break
                     # The time is overstaffed, so keep going down the preference list
@@ -182,9 +184,9 @@ round. Reassigning...")
                 assigned = False
                 for time in guide.saturday_rank:
                     candidate = self.__saturday_map[time]
-                    if not guide.is_available_saturday(time):
+                    if not candidate.is_assignment_allowed(guide):
                         continue
-                    candidate.assign_guide_saturday(guide)
+                    candidate.assign_guide(guide)
                     assigned = True
                     break
                 

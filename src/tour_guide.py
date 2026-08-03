@@ -32,14 +32,6 @@ class TourGuide:
         return False
     
     
-    def is_available_saturday(self, time: str) -> bool:
-        for t in self.non_avail_saturdays:
-            if t == time:
-                return False
-        
-        return True
-    
-    
     def __eq__(self, other) -> bool:
         if not isinstance(other, self.__class__):
             return False
