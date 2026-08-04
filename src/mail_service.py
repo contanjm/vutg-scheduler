@@ -118,36 +118,36 @@ class EmailBatch:
     """A class which holds a batch of Messages based on the passed TourGuide and TourTime objects.
     Has the capability to show and send the messages when generated.
     """
-    def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], mode: int,
+    def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], type: int,
                  saturday_times: list[TourTime]=[], attachments: list[str]=[]) -> None:
         """Creates a new email batch to be sent to guides with varying messages and mode types. 
         The tour times and tour guides lists should contain all guides and times, as any 
         differences may create discreppancies in how the emails are rendered. The creation of one 
         batch does not show or send the messages, which must be accomplished via a separate method 
-        call. There are two modes for an email batch:
+        call. There are four types for an email batch:
         
-        Mode 0: An email is sent to each tour guide which displays the tour times they have been
+        Type 0: An email is sent to each tour guide which displays the tour times they have been
         assigned. No additional cc recipients are included. Only the assigned guide will get the 
         email.
         
-        Mode 1: An email is sent to each tour time, with each assigned guide placed in the "to" 
+        Type 1: An email is sent to each tour time, with each assigned guide placed in the "to" 
         recipient field and all specified cc recipients included.
         
-        Mode 2 (Saturday-only mode): An email is sent to each tour time, but individual emails
+        Type 2 (Saturday-only mode): An email is sent to each tour time, but individual emails
         are sent to each guide with their Saturday tour time.
         
-        Mode 3 (Saturday-only mode): An email is sent to each tour time, including Saturday tours.
+        Type 3 (Saturday-only mode): An email is sent to each tour time, including Saturday tours.
         Thus, each guide receives one weekday tour time email and one Saturday tour time email.
         
-        Mode 4: (Saturday-only mode): The same as mode 0, but Saturday tours are included in the
+        Type 4: (Saturday-only mode): The same as mode 0, but Saturday tours are included in the
         message.
         
-        Any mode not mentioned will raise an exception.
+        Any type not mentioned will raise an exception.
 
         Args:
             tour_times (list[TourTime]): All tour times used in the schedule.
             tour_guides (list[TourGuide]): All tour guides which were scheduled.
-            mode (int): The mode in which to format the email batch (0 or 1).
+            type (int): The type in which to format the email batch (0-4).
             attachments (list[str]): Paths to attachments which should be added to all messages 
             in the batch. Defaults to [].
             saturday_times (list[TourTime]): All Saturday tour times for use when the 
@@ -159,27 +159,27 @@ class EmailBatch:
         self.tour_times = tour_times
         self.saturday_times = saturday_times
         self.tour_guides = tour_guides
-        self.mode = mode
+        self.type = type
         self.attachments = attachments
         self.__messages: list[Message] = []
         
-        if self.mode == 0:
+        if self.type == 0:
             # All guides receive an email
             self.__generate_guide_messages()
-        elif self.mode == 1:
+        elif self.type == 1:
             # All tour times receive an email
             self.__generate_time_messages()
-        elif self.mode == 2:
+        elif self.type == 2:
             # All tour times receive an email but Saturdays get a separate email.
             self.__generate_time_messages(False)
             self.__generate_saturday_only_guide_messages()
-        elif self.mode == 3:
+        elif self.type == 3:
             # All tour times get an email (including Saturdays)
             self.__generate_time_messages(True)
-        elif self.mode == 4:
+        elif self.type == 4:
             self.__generate_guide_messages(True)
         else:
-            raise Exception(f"{self.mode} is not a valid email batch type (0-4)!")
+            raise Exception(f"{self.type} is not a valid email batch type (0-4)!")
     
     
     def __generate_guide_messages(self, include_saturday=False) -> None:

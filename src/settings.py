@@ -31,16 +31,20 @@ NAME_COL = 5
 # The column where tour time availability is located (one-based).
 AVAIL_COL = 6
 
+# -----------------------------SATURDAY SCHEDULE INFORMATION-----------------------------
+
 # Flag which controls if Saturday tours will be considered separately
 ENABLE_SATURDAY = False
 
-# OPTIONAL: The column where NOT FREE requests are located (one-based).
+# NOTE: The remaining fields in this section are OPTIONAL unless Saturday scheduling is enabled
+
+# The column where NOT FREE requests are located (one-based).
 SATURDAY_UNAVAIL_COL = 7
 
-# OPTIONAL: The column where Saturday tours are ranked (one-based).
+# The column where Saturday tours are ranked (one-based).
 SATURDAY_RANK_COL = 8
 
-# Optional: If set to False, will assign guides until all Saturdays are staffed.
+# If set to False, will assign guides until all Saturdays are staffed.
 ALLOW_UNDERSTAFFED_SATURDAYS = True
 
 # --------------------------------DATA OUTPUT INFORMATION--------------------------------
@@ -77,15 +81,6 @@ our best to find you a new time.<br><br>That's it from us for now! C-Team adores
 Jared, Annie, Gwyn, Natalie, and Maya"
 
 
-def get_to_guide_saturday_only_body(guide_name: str, time: str) -> str:
-    return "Hi!<br><br>This email contains your Saturday tour time for the Fall 2026 semester. \
-Get hype! <br>Here is the information on file:<br><br>Name: <b>" + guide_name + "</b><br>Assigned \
-Saturday tour time: <b>" + time + "</b><br><br>Please let Jared (or anyone on C-Team) know <b>as \
-soon as possible</b> if your schedule changes. We'll do our best to find you other times that work.\
-<br><br><b>NOTE:</b> You should have received another email with your weekday tour time. This is \
-<b>NOT</b> your only tour time.<br><br>That's it from us for now! Please reach out if you need \
-anything!<br>Jared, Annie, Gwyn, Natalie and Maya"
-
 # The addresses to cc on emails sent to all tour times
 CC_FIELD_EMAILS = [
     "jared.m.contant@vanderbilt.edu",
@@ -108,6 +103,16 @@ tour times: <b>" + times + "</b><br><br>Please let Jared (or anyone on C-Team) k
 possible</b> if your schedule changes. We'll do our best to find you other times that work. \
 <br><br>That's it from us for now! Please reach out if you need anything!<br>Jared, Annie, Gwyn, \
 Natalie and Maya"
+
+
+def get_to_guide_saturday_only_body(guide_name: str, time: str) -> str:
+    return "Hi!<br><br>This email contains your Saturday tour time for the Fall 2026 semester. \
+Get hype! <br>Here is the information on file:<br><br>Name: <b>" + guide_name + "</b><br>Assigned \
+Saturday tour time: <b>" + time + "</b><br><br>Please let Jared (or anyone on C-Team) know <b>as \
+soon as possible</b> if your schedule changes. We'll do our best to find you other times that work.\
+<br><br><b>NOTE:</b> You should have received another email with your weekday tour time. This is \
+<b>NOT</b> your only tour time.<br><br>That's it from us for now! Please reach out if you need \
+anything!<br>Jared, Annie, Gwyn, Natalie and Maya"
 
 # ---------------------------------TOUR TIME INFORMATION--------------------------------
 
@@ -254,4 +259,4 @@ if MIN_GROUP_SIZE > MAX_GROUP_SIZE:
     raise ValueError("Minimum group size cannot exceed maximum")
 
 if ENABLE_SATURDAY and TARGET_NUM_TIMES > 1:
-    raise RuntimeError("Cannot simulatenously provide for Saturday times and weekly schedule.")
+    raise RuntimeError("Cannot simulatenously provide for Saturday times and non-weekly schedule.")

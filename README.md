@@ -30,9 +30,14 @@ are enabled. Duplicate responses WILL create errors in scheduling.
     - Availability (with a dropdown menu). Users should not be able to type in availability. Match
     must be exact. **NOTE:** You should include the start times for all available tour times, even
     if they are close together and spaced out over several weeks. You should not include duplicate
-    entries for tour times that take place across several weeks with the same start time.
+    entries for tour times that take place across several weeks with the same start time.\
 
-3. Make sure the availability is listed with a day of the week and time. Take note of the different
+3. If you plan on scheduling Saturdays as well, ensure the following fields are also present:
+    - Unavailable saturdays. **NOTE:** Do not include a "none of the above" option.
+    - Saturday rank (ensure this is a required question, and that all Saturdays are listed and
+    exactly match the fields in the unavailable saturdays checkbox list)
+
+4. Make sure the availability is listed with a day of the week and time. Take note of the different
 options and ensure there are no trailing spaces. It will be important to copy the names exactly.
 The format should be something like `Monday 9:30am` or `Saturday 10:45am`. These must exactly match
 the times found in the `TOUR_DATA` list (see [tour time data](#part-5-tour-time-data)).
@@ -46,16 +51,23 @@ comment (denoted by a '#' at the font of the line). More detailed descriptions c
 For weekly tour times, this should always be set to 1. If the number is >1, there may be cases
 where a tour guide is not be assigned to the required number of tour times. In these cases, the
 program will notify the user that that guide could not be assigned. See [Run Instructions](#run-instructions) for more information. A guide not being assigned to the required number of
-times is referred to as "balking" throughout the document.
+times is referred to as "balking" throughout the document. Also note that `ENABLE_SATURDAY` should
+**NOT** be enabled if `TARGET_NUM_TIMES > 1` because all Saturdays will be treated as individual
+dates for the purposes of scheduling.
 
 2. **MAX_GROUP_SIZE:** Holds the maximum tour group size that any tour guide should be allowed to
 have. This variable determines how high of a priority each tour time is given as guides are
 distributed. The capacity scores are calculated via the following equation: `max_visitors/ num_guides_assigned / MAX_GROUP_SIZE` If this parameter is not met for all tour times, the log
-will alert the user during scheduling.
+will alert the user during scheduling. Also determines adequate staffing levels for Saturday tours.
 
 3. **MIN_GROUP_SIZE:** Determines the threshold at which to alert the user that one or more tour
 time(s) has received so many guides as to make the maximum group size very small. This field is
-advisory only, and does not affect how the program assigns guides.
+advisory only, and does not affect how the program assigns guides. It may, however, affect staffing priority on Saturday tours if all times are not understaffed.
+
+4. **ENABLE_SATURDAY:** Allows the Saturday scheduling algorithm to run spearately from the weekday
+program. If this flag is set to True, the form items in [Part 1](#part-1-availability-form) related
+to Saturdays are required. Also, several other items throughout this document become required or
+altered. Please see [Program Execution](#executing-the-program) for algorithmic differences when scheduling Saturdays.
 
 ### Part 3: Excel Parameters
 
@@ -87,6 +99,22 @@ guide must be located in one cell and be separated by the `AVAIL_SPLIT_CHAR`.
 availability form, the convention is to place this file in a directory called `out`. This would
 make the final path look somehting like `out/schedule.xlsx`.
 
+7. **SATURDAY_UNAVAIL_COL:** The column (one-based) where guides mark which Saturdays are not
+available. (Required only if Saturday scheduling is enabled)
+
+8. **SATURDAY_RANK_COL:** The column (one-based) where guide ranking of Saturdays is displayed.
+Should always be listed with highest preference first, lowest preference last. All times *must* be
+ranked, even if the guide is unavailable at one particular time. (Required only if Saturday
+scheduling is enabled)
+
+9. **ALLOW_UNDERSTAFFED_SATURDAYS:** If enabled, requies all Saturday times to be staffed such that
+tour group sizes are below `MAX_GROUP_SIZE`. May require multiple Saturdays assignments per guide
+to meet increased limitations. (Required only if Saturday scheduling is enabled)
+
+10. **SATURDAY_DATA_PATH:** The path at which to save the Saturday schedule (in Excel format).
+Like the availability form, the convention is to place this file in a directory called `out`. This
+choice would make the final path look somehting like `out/sat_schedule.xlsx`. (Required only if Saturday scheduling is enabled)
+
 ### Part 4: Email Data
 
 Program paramaters are set in `src.settings.py`. Each field in the file has a description with a
@@ -94,29 +122,41 @@ comment (denoted by a '#' at the font of the line). More detailed descriptions c
 Email data is split into the parameters used for "to all guides" emails and "to all tour times"
 emails. Usage will depend on the selected email mode during run (see [Run Instructions](#run-instructions)).
 
-**NOTE:** You should ensure that *both* the to all guides and to all times emails are set up
-regardless of which you intend to use. You will thus ensure that correct-looking emails are sent
-even if you choose the wrong option by mistake.
+**NOTE:** It is a good idea to fill out all of the fields with the most current information, but
+which of the following fields is used will depend on the delivery type you select for emails.
 
-1. **TO_TIME_SUBJECT:** The email subject for "to all tour times" emails.
+1. **TO_TIME_SUBJECT:** The email subject for "to all tour times" emails. Used for delivery types
+2, 3, and 4.
 
-2. `get_to_time_body(time_text: str)`: Returns the message body for "to all tour times" emails.
+2. **SATURDAY_SUBJECT:** The email subject for Saturday tour time emails when the entire tour time
+is sent one mass email. Used for delivery types 3 and 4.
+
+3. `get_to_time_body(time_text: str)`: Returns the message body for "to all tour times" emails.
 Note that HTML interpretation is used when creating the message. You can use \<b> for bold, \<br>
 to return a line, \<i> for italics, and so on. You can get more information about HTML formatting
 codes by looking at `example/settings.py`, or at [this website](https://www.w3schools.com/html/html_formatting.asp) In order to place the information about the tour time in the email, you must
 end the quote, add the time_text, then add the remaining text in quotes. An example of including
 the text would be: `"Your tour is: " + time_text + "! More info..."`. Again, see the example
-settings file for more information.
+settings file for more information. Used for delivery types 2 and 3.
 
-3. **CC_FIELD_EMAILS:** The emails to cc on all "to all tour times" emails. Should include you and
-other exec members who this pertains to (c-team).
+4. `get_to_saturday_time_body(time_text: str)`: Returns the message body for all emails sent to
+to an entire Saturday tour time (sent to all assigned guides in one email). The same rules about
+HTML formatting apply (see #3 above). Used for delivery type 4.
 
-4. **TO_GUIDE_SUBJECT:** The email subject for "to all tour guides" emails.
+5. **CC_FIELD_EMAILS:** The emails to cc on all "to all tour times" emails. Should include you and
+other exec members who this pertains to (c-team). Used for delivery types 2, 3, and 4.
 
-5. `get_to_guide_body(guide_name: str, times: str)`: Returns the message body for "to all tour
-guides" emails. The same rules about HTML formatting apply (see #2 above). The guide name is just
+6. **TO_GUIDE_SUBJECT:** The email subject for "to all tour guides" emails. Used for delivery types
+1 and 5.
+
+7. `get_to_guide_body(guide_name: str, times: str)`: Returns the message body for "to all tour
+guides" emails. The same rules about HTML formatting apply (see #3 above). The guide name is just
 the guide's full name as entered. The times variable is just a list of all their assigned tour
-times separated by commas.
+times separated by commas. Used for delivery types 1 and 5.
+
+8. `get_to_guide_saturday_only_body(guide_name: str, time: str)`: Returns the message body for
+the email sent to all tour guides with only their assigned Saturday times. Expects that the regular
+tour times will be sent in a separate email. Used for delivery type 3.
 
 ### Part 5: Tour Time Data
 
@@ -138,7 +178,7 @@ Required fields for the dictionary:
 the times listed in the [availability form](#part-1-availability-form).
 
 3. `"date" : str | None` Holds the date when this tour time will take place. Should be set to
-`None` if the tour time is weekly.
+`None` if the tour time is weekly. Should be in MM/DD/YYYY format.
 
 4. `"times given" : int` Holds the number of times this tour time will be given (if the times are
 weekly). (Currently does not affect scheduling)
@@ -152,6 +192,16 @@ to this tour time. This feature should be used only when the tour times physical
 one another (i.e. Saturday 9:30 and Saturday 10:45) or when tour times are given on the same day to
 avoid overburdening guides. Obviously, this field is irrelevant if tour guides are only assigned to
 one tour time.
+
+If `ENABLE_SATURDAY` is set to True, you must complete the `TOUR_DATA_SATURDAY` dictionary in the
+same manner. If `ENABLE_SATURDAY` is set to False, you can just let this dictionary equal None.
+Please also note the changes to the Saturday dictionary:
+
+- The id numbers do not have to be unique to the other tour times (i.e. you may start at 0 again)
+
+- The "date" attribue should not be set equal to None.
+
+- The names should include a time and a date in some form in addition to the date attribute.
 
 ## Run Instructions
 
@@ -188,8 +238,9 @@ Then, every time you want to run the program, simply double click `run.sh`.
 
 When execution begins, the program will automatically proceed to discovering tour guides and tour
 times based on the availability Excel and the `TOUR_DATA` variable, respectively. The program will
-then display the number of tour guides and tour times discovered. Ensure this number matches what
-you've programmed, then type "yes" and hit enter.
+then display the number of tour guides and tour times discovered. If Saturday scheduling is enabled,
+the number of Saturday tours will also be displayed, confirming data from `TOUR_DATA_SATURDAY`.
+Ensure this number matches what you've programmed, then type "yes" and hit enter.
 
 The scheduling program will now run following the prarameters you've set. Please pay attention to
 the following possible messages during scheduling:
@@ -201,25 +252,59 @@ scheduled for a tour time after a particular round because no viable candidates 
 This situation occurs because the remaining availabile tour times were on a previously assigned
 time's exclude list or there are no remaining times that work with the guide's schedule.
 - `[INFO] X tour time is overstaffed` --> This message is advisory. It simply means that after
-scheduling, there were gtour times at which too many guides were assigned such that the expected
+scheduling, there were tour times at which too many guides were assigned such that the expected
 group size got below the minimum. The expected group size will be displayed after the message.
+
+Next, if the `ENABLE_SATURDAY` flag is enabled, the program will proceed to schedule Saturday times.
+Please note the following messages you may receive during scheduling:
+
+- `[INFO] # guides could not be assigned to a Saturday on the first round. Reassigning...` -->
+By the time the algorithm got to this guide, all available Saturday times were properly staffed. We
+thus allow them to wait until all other guides are assigned to give them the best chance at getting
+a time they like.
+- `[WARN] Unable to assign X to a Saturday due to availability.` --> This tour guide marked that
+they were not available for any Saturday tour times, and thus was not scheduled.
+- `[WARN] X tour time is understaffed` --> The number of guides could not be assigned such that the
+established maximum group size was reached. The true expected group size will be displayed.
+- `[INFO] X tour time is overstaffed` --> This message is advisory. It simply means that after
+scheduling, there were tour times at which too many guides were assigned such that the expected
+group size got below the minimum. The expected group size will be displayed after the message.
+
+Then, if `ALLOW_UNDERSTAFFED_SATURDAYS` is set to False, the following error messages may appear
+if tours are understaffed after one round of assignment:
+
+- `[WARN] X did not rank Y tour time.` --> Should only occur if a tour guide did not rank a
+Saturday time. This should never happen if the Microsoft form is set up properly.
+- `[WARN] Cannot assign sufficient guides to {time.time} due to no available guides` --> There are
+not enough guides available at this time to staff it such that the group size is within limits.
 
 Next, the program will ask you if you'd like to display the tour times in the console. This step is
 not required, but it may be helpful so that you can get a preliminary look at the data before
 generating an Excel file. Then, the prompt for the Excel file will appear after the tour times list
-(if you opted in). Responding yes will create the Excel file in the selected directory.
+(if you opted in). Responding yes will create the Excel file in the selected directory. It will
+also create the Saturday Excel file at the specified path if `ENABLE_SATURDAY` is set to true.
 
 Before proceeding to the email step, it is **imperative** that you review the data to avoid
 accidental emails containing erronious information. You can review either the Excel file or the
 console output. Both sources should contain identical data. Also, you **must open the Outlook app**
 and sign in using the email you'd like to send the emails from before proceeding.
 
-Email messages come in two forms and can be delivered in two different ways. Form 1: Send an
-email to all guides which contains their tour times, or form 2: send an email to each tour time
-with all guides' emails in the "to" address block. If more than one time is assigned per guide
-(`TARGET_NUM_TIMES > 1`), the program will automatically select form 2. Delivery type 1 is to
-show messages onscreen in Outlook. Delivery type 2 sends all messages automatically. Note that the
-use of the "send all" option is discouraged unless the volume of messages is quite large.
+Email batches can be delivered using one of five delivery types, each varying slightly in behavior.
+Please see [Email Setup](#part-4-email-data) for information about which information will be used
+depending on the delivery type.
+
+1. Send an email to all guides which contains their individual tour times
+2. Send an email to each tour time with all guides' emails in the "to" address block. If more than
+one time is assigned per guide (`TARGET_NUM_TIMES > 1`), the program will automatically select
+type 2.
+3. (Saturday only) An email is sent to each weekday tour time, but individual emails are sent to
+each guide with their Saturday tour time separately.
+4. (Saturday only) All tour times get an email, including Saturday tour times. In this mode, the
+number of emails received matches the number of tour times each guide has.
+5. (Saturday only) One email is sent to each guide containing both their weekday and Saturday tours.
+
+Next, select an option for what to do with the generated emails. Option 1 displays all emails in Outlook so that you can preview before sending and option 2 sends all emails immediately without
+the option to preview.
 
 Once the emails have been displayed, the process will terminate.
 
