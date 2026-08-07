@@ -69,7 +69,8 @@ class Message:
         Raises:
             Exception: If the passed recipient type is unknown.
         """
-        if self.sent: pass
+        if self.sent: 
+            raise RuntimeError("[ERROR] Cannot add a recipient to a message after it is sent!")
         if not isinstance(emails, list):
             emails = [emails]
         
@@ -93,7 +94,8 @@ class Message:
         Args:
             path (str): The path to the attachment.
         """
-        if self.sent: pass
+        if self.sent:
+            raise RuntimeError("[ERROR] Cannot add an attachment after a message is sent!")
         p = Alias(path)
         self.msg.make(new=k.attachment, with_properties={k.file: p})
     
@@ -102,7 +104,8 @@ class Message:
         """Shows the message in an Outlook window on the screen. 
         NOTE: Not functional after the message is sent.
         """
-        if self.sent: pass
+        if self.sent:
+            raise RuntimeError("[ERROR] Cannot show a message after it is sent!")
         self.msg.open()
         self.msg.activate()
     
@@ -124,7 +127,7 @@ class EmailBatch:
         The tour times and tour guides lists should contain all guides and times, as any 
         differences may create discreppancies in how the emails are rendered. The creation of one 
         batch does not show or send the messages, which must be accomplished via a separate method 
-        call. There are four types for an email batch:
+        call. There are five types for an email batch:
         
         Type 0: An email is sent to each tour guide which displays the tour times they have been
         assigned. No additional cc recipients are included. Only the assigned guide will get the 
