@@ -278,7 +278,7 @@ class SaturdayTime(TourTime):
             return False
         
         # If the guide is not assigned, then we can't be on the excluded list
-        if guide.is_unassigned(): return True
+        if guide.is_unassigned_saturday(): return True
         
         # Else, check that we don't restrict any of the previously assigned ids
         for bad_id in self.exclude_ids:

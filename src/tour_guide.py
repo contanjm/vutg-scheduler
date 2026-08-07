@@ -69,11 +69,18 @@ class TourGuide:
         return self.num_available_times() < other.num_available_times()
     
     
+    def __le__(self, other) -> bool:
+        if not isinstance(other, self.__class__):
+            print(f"[ERROR] Critical: attempted to verify TourGuide < {other.__class__}")
+            raise TypeError("Type mismatch between TourGuide and other object.")
+        return self.num_available_times() <= other.num_available_times()
+    
+    
     def is_unassigned(self) -> bool:
         return len(self.assigned_times) == 0
     
     
-    def is_assigned_saturday(self) -> bool:
+    def is_unassigned_saturday(self) -> bool:
         return len(self.assigned_saturday_ids) == 0
     
     
@@ -150,7 +157,7 @@ class GuideQueue:
         lst_i = left
         
         while cur_left < num_left and cur_right < num_right:
-            if left_lst[cur_left] < right_lst[cur_right]:
+            if left_lst[cur_left] <= right_lst[cur_right]:
                 lst[lst_i] = left_lst[cur_left]
                 cur_left += 1
             else:
