@@ -1,6 +1,6 @@
 # Author: Jared Contant
 # Since: 2026-08-03
-# Description: Contains the Schedule class, which represents a full weekday schedule.
+# Description: Contains the Schedule class, which represents a full schedule including Saturdays.
 
 from tour_guide import TourGuide, GuideQueue
 from tour_time import TourTime
@@ -27,6 +27,9 @@ class Schedule:
         mp = {}
         
         for time in time_list:
+            if time.time in mp:
+                raise RuntimeError(f"[ERROR] Cannot include Saturdays with duplicate names.\
+ Detected duplicate: {time.time}")
             mp[time.time] = time
         
         return mp
@@ -89,12 +92,12 @@ class Schedule:
                     # If the candidate is empty, then add us there. They really need it.
                     for candidate in candidates:
                         if candidate.is_empty():
-                            # If the candidate has groups that exceed the max size, then assign us
                             candidate.assign_guide(guide)
                             assigned = True
                             break
                     
                     if not assigned:
+                        # If none of the candidates was empty, then decide which time needs us most
                         self.__get_highest_score(candidates).assign_guide(guide)
                         
             print(f"[INFO] Guides assigned for round {round + 1}!")
@@ -209,8 +212,7 @@ round. Reassigning...")
             print(f"[INFO] Fixing {len(understaffed)} understaffed tour times...")
             max_staffing_level: int = 1
             while len(understaffed) > 0:
-                for time in understaffed:
-                    
+                for time in understaffed.copy():
                     # Keep adding guides until the time is properly staffed
                     while time.is_understaffed():
                         best_fit: TourGuide | None = None
