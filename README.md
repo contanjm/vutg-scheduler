@@ -7,7 +7,56 @@ implementation details are fleshed out.
 Supported OS: Mac is fully supported. Other OS types are supported, but the email client is not
 available for non-mac users.
 
-## Credits and License
+This document is primarily for Vanderbilt Tour Guides C-Team, and should be used as a reference
+for explaining how the scheduler works and setting it up. It can also be used for troubleshooting
+if behavior is not working as expected. For any additional questions, please contact Jared Contant
+at [jared.m.contant@gmail.com].
+
+Modification outside of settings.py, including the addition of new features, may have unintended consequences (in addition to being prohibited by the license agreement below). Please consult Jared
+before making any substantive changes to this or any other document in the project.
+
+## Credits, License, and Limited Release
+
+Copyright © 2026 Jared Contant. All rights reserved.
+
+Permission is granted to officers of Vanderbilt Tour Guides and employees of the Vanderbilt Office
+of Undergraduate Admissions to use this software for official university purposes. No other license
+is granted.
+
+Modification of the source code, except for routine configuration through settings.py, requires the prior written permission of the author.
+
+This software is provided "as is" without warranty of any kind. The author shall not be liable for
+any damages arising from its use.
+
+All rights, title, and interest in the software remain with the author.
+
+## The Algorithms
+
+**The main scheduling algorithm** is centered around providing the maximum number of optimal
+tour guides in a "greedy" approach, meaning that once a guide is assigned, they remain assigned to
+that tour time. Once the algorithm begins, all tour guides are placed in a priority queue sorted by
+number of tour times available. The guide pulled from the queue will always have the least number of
+times marked as available. The system then looks at their available tour times and assigns them to
+the tour time that has the highest "capacity score", which is defined as the numebr of visitors per
+group divided by the maximum number of visitors per group. The algorithm thus prioritizes both
+guides with less availability and tour times that are in need of staffing. This assignment process
+continues the number of times each guide is expected to give a tour (controlled by
+`TARGET_NUM_TIMES`). Once scheduling is complete, the program will display the tours that are
+over- or understaffed based on the criteria set in settings.py (see [scheduling parameters](#part-2-scheduling-parameters) for more information). If at any point a tour guide cannot be
+assigned to a tour time, an error message will be sent explaining that we ran out of places to put
+them. Scheduling will then terminate. *This algorithm prioritizes the least available guides and*
+*then the tour times that are farthest away from their capacity limits.*
+
+**The Saturday scheduling aglorithm** is altogether separate from the main algorithm because it
+accesses different parts of the Tour Guide dataset, employing a ranking system and negative
+availability—users mark when they are NOT available. In this algorithm, each guide is processed
+in the order their response was received (giving a slight priority to those who submit early).
+For each guide, their ranking list is consulted. Beginning with the highest-ranked time, we check
+if the time is understaffed. If it is understaffed, we assign immediately assuming the guide is
+available and the tour time is not on the exclude list of any of their tour times. If all times are
+not understaffed, we go down the ranking list again, assigning guides to the first time that is not overstaffed. If all times are overstaffed, then we assign the guide to the first allowed time on
+their ranking list. *This algorithm prioritizes the guides' ranking while respecting the staffing*
+*levels and unavailability lists. There is also a slight first-come-first-served preference.*
 
 ## Download Instructions
 
@@ -30,7 +79,7 @@ are enabled. Duplicate responses WILL create errors in scheduling.
     - Availability (with a dropdown menu). Users should not be able to type in availability. Match
     must be exact. **NOTE:** You should include the start times for all available tour times, even
     if they are close together and spaced out over several weeks. You should not include duplicate
-    entries for tour times that take place across several weeks with the same start time.\
+    entries for tour times that take place across several weeks with the same start time.
 
 3. If you plan on scheduling Saturdays as well, ensure the following fields are also present:
     - Unavailable saturdays. **NOTE:** Do not include a "none of the above" option.
@@ -44,7 +93,7 @@ the times found in the `TOUR_DATA` list (see [tour time data](#part-5-tour-time-
 
 ### Part 2: Scheduling Parameters
 
-Scheduling paramaters are set in `src/settings.py`. Each field in the file has a description with a
+Scheduling parameters are set in `src/settings.py`. Each field in the file has a description with a
 comment (denoted by a '#' at the font of the line). More detailed descriptions can be found below.
 
 1. **TARGET_NUM_TIMES:** Holds the number of tour times to assign to each guide during scheduling.
@@ -53,25 +102,26 @@ where a tour guide is not be assigned to the required number of tour times. In t
 program will notify the user that that guide could not be assigned. See [Run Instructions](#run-instructions) for more information. A guide not being assigned to the required number of
 times is referred to as "balking" throughout the document. Also note that `ENABLE_SATURDAY` should
 **NOT** be enabled if `TARGET_NUM_TIMES > 1` because all Saturdays will be treated as individual
-dates for the purposes of scheduling.
+dates for the purposes of scheduling when individual dates are assigned. When scheduling individual dates `TARGET_NUM_TIMES > 1`, multiple tour times may share the same time value but have different
+date values. The time field must continue to match the recurring availability option on the availability form exactly; only the date field should differ between occurrences.
 
 2. **MAX_GROUP_SIZE:** Holds the maximum tour group size that any tour guide should be allowed to
 have. This variable determines how high of a priority each tour time is given as guides are
-distributed. The capacity scores are calculated via the following equation: `max_visitors/ num_guides_assigned / MAX_GROUP_SIZE` If this parameter is not met for all tour times, the log
+distributed. The capacity scores are calculated via the following equation: `max_visitors / num_guides_assigned / MAX_GROUP_SIZE` If this parameter is not met for all tour times, the log
 will alert the user during scheduling. Also determines adequate staffing levels for Saturday tours.
 
 3. **MIN_GROUP_SIZE:** Determines the threshold at which to alert the user that one or more tour
 time(s) has received so many guides as to make the maximum group size very small. This field is
 advisory only, and does not affect how the program assigns guides. It may, however, affect staffing priority on Saturday tours if all times are not understaffed.
 
-4. **ENABLE_SATURDAY:** Allows the Saturday scheduling algorithm to run spearately from the weekday
+4. **ENABLE_SATURDAY:** Allows the Saturday scheduling algorithm to run separately from the weekday
 program. If this flag is set to True, the form items in [Part 1](#part-1-availability-form) related
 to Saturdays are required. Also, several other items throughout this document become required or
 altered. Please see [Program Execution](#executing-the-program) for algorithmic differences when scheduling Saturdays.
 
 ### Part 3: Excel Parameters
 
-Program paramaters are set in `src.settings.py`. Each field in the file has a description with a
+Program parameters are set in `src.settings.py`. Each field in the file has a description with a
 comment (denoted by a '#' at the font of the line). More detailed descriptions can be found below.
 
 1. **AVAIL_FORM_PATH:** The path to the availability form. Paths can be relative to the root folder
@@ -97,7 +147,7 @@ guide must be located in one cell and be separated by the `AVAIL_SPLIT_CHAR`.
 
 6. **OUT_DATA_PATH:** The path at which to save the final schedule (in Excel format). Like the
 availability form, the convention is to place this file in a directory called `out`. This would
-make the final path look somehting like `out/schedule.xlsx`.
+make the final path look something like `out/schedule.xlsx`.
 
 7. **SATURDAY_UNAVAIL_COL:** The column (one-based) where guides mark which Saturdays are not
 available. (Required only if Saturday scheduling is enabled)
@@ -113,11 +163,11 @@ to meet increased limitations. (Required only if Saturday scheduling is enabled)
 
 10. **SATURDAY_DATA_PATH:** The path at which to save the Saturday schedule (in Excel format).
 Like the availability form, the convention is to place this file in a directory called `out`. This
-choice would make the final path look somehting like `out/sat_schedule.xlsx`. (Required only if Saturday scheduling is enabled)
+choice would make the final path look something like `out/sat_schedule.xlsx`. (Required only if Saturday scheduling is enabled)
 
 ### Part 4: Email Data
 
-Program paramaters are set in `src.settings.py`. Each field in the file has a description with a
+Program parameters are set in `src.settings.py`. Each field in the file has a description with a
 comment (denoted by a '#' at the font of the line). More detailed descriptions can be found below.
 Email data is split into the parameters used for "to all guides" emails and "to all tour times"
 emails. Usage will depend on the selected email mode during run (see [Run Instructions](#run-instructions)).
@@ -160,10 +210,10 @@ tour times will be sent in a separate email. Used for delivery type 3.
 
 ### Part 5: Tour Time Data
 
-The dictionary list called `TOUR_DATA` at the end of `settings.py` holds critical information about
-each tour time which is used for scheduling. `TOUR_DATA` is a list of dictionaries, each of which
-holds a consistent format which is intepreted as the program runs. See `example/settings.py` for
-an example of how it should look. For more information about python dictionaries, visit
+The list of dictionaries called `TOUR_DATA` at the end of `settings.py` holds critical information
+about each tour time which is used for scheduling. `TOUR_DATA` is a list of dictionaries, each of
+which holds a consistent format which is interpreted as the program runs. See `example/settings.py`
+for an example of how it should look. For more information about python dictionaries, visit
 [this link](https://www.w3schools.com/python/python_dictionaries.asp).
 
 Tour times can either be weekly or one-time occurrences. If a tour time is weekly, the date field
@@ -199,7 +249,7 @@ Please also note the changes to the Saturday dictionary:
 
 - The id numbers do not have to be unique to the other tour times (i.e. you may start at 0 again)
 
-- The "date" attribue should not be set equal to None.
+- The "date" attribute should not be set equal to None.
 
 - The names should include a time and a date in some form in addition to the date attribute.
 
@@ -215,7 +265,7 @@ available.
 You must then install several libraries to ensure the program can run properly. First, check if
 pip (the Python install client) is downloaded. Open Command Prompt on Windows or Terminal on Mac.
 Type `pip --version`, then press enter. You should see the version pop up. If not, you'll need to
-install pip separately. You can do that by follwing the
+install pip separately. You can do that by following the
 [pip install instructions](https://pip.pypa.io/en/stable/installation/).
 
 Then, run the following command to install all the dependences for this program:
@@ -242,14 +292,14 @@ then display the number of tour guides and tour times discovered. If Saturday sc
 the number of Saturday tours will also be displayed, confirming data from `TOUR_DATA_SATURDAY`.
 Ensure this number matches what you've programmed, then type "yes" and hit enter.
 
-The scheduling program will now run following the prarameters you've set. Please pay attention to
+The scheduling program will now run following the parameters you've set. Please pay attention to
 the following possible messages during scheduling:
 
 - `[WARN] X tour time is understaffed` --> The number of guides could not be assigned such that the
 established maximum group size was reached. The true expected group size will be displayed.
 - `[WARN] Unable to assign X at round Y and following` --> The tour guide listed could not be
 scheduled for a tour time after a particular round because no viable candidates remained.
-This situation occurs because the remaining availabile tour times were on a previously assigned
+This situation occurs because the remaining available tour times were on a previously assigned
 time's exclude list or there are no remaining times that work with the guide's schedule.
 - `[INFO] X tour time is overstaffed` --> This message is advisory. It simply means that after
 scheduling, there were tour times at which too many guides were assigned such that the expected
@@ -285,7 +335,7 @@ generating an Excel file. Then, the prompt for the Excel file will appear after 
 also create the Saturday Excel file at the specified path if `ENABLE_SATURDAY` is set to true.
 
 Before proceeding to the email step, it is **imperative** that you review the data to avoid
-accidental emails containing erronious information. You can review either the Excel file or the
+accidental emails containing erroneous information. You can review either the Excel file or the
 console output. Both sources should contain identical data. Also, you **must open the Outlook app**
 and sign in using the email you'd like to send the emails from before proceeding.
 
