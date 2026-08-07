@@ -39,8 +39,11 @@ def get_option_list(options: list[str]) -> int:
     return int(raw) - 1
     
 # -------------------------------END FUNCTION SECTION-------------------------------
+input("[EULA] By using this software, you agree to the user license agreement found in README.md.\
+ All use of this software is subject to that agreement. By pressing enter to continue to the\
+ program, you agree to the license:")
 
-print("Welcome to the tour guide scheduler! Now proceeding to data gathering...")
+print("\n\nWelcome to the tour guide scheduler! Now proceeding to data gathering...")
 print("[INFO] Getting tour guides and times data...")
 
 guides = get_tour_guides()
@@ -49,9 +52,10 @@ saturday_times: list[TourTime] = []
 
 if ENABLE_SATURDAY:
     saturday_times = get_tour_times(True)
-    print(f"[INFO-SAT] Discovered {len(saturday_times)} Saturday tour times!")
-
-print(f"[INFO] Discovered {len(guides)} tour guides and {len(times)} tour times!")
+    print(f"[INFO] Discovered {len(guides)} tour guides, {len(times)} weekday tour times, and\
+ {len(saturday_times)} Saturday tour times.")
+else: 
+    print(f"[INFO] Discovered {len(guides)} tour guides and {len(times)} tour times!")
 print("Please verify that all of the above information is correct and matches your records.\n")
 
 goto_schedule = get_yes_no_response("Are you sure you'd like to proceed to scheduling? (y/n): ")
