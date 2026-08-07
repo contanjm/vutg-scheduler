@@ -113,6 +113,9 @@ class Message:
     def send(self) -> None:
         """Instantly sends this message. Blocks future modification.
         """
+        if self.sent:
+            print(f"[WARN] Attempted to send message twice. Ignoring. Message object: {self.msg}")
+            pass
         self.msg.send()
         self.sent = True
 
