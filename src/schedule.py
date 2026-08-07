@@ -53,7 +53,7 @@ class Schedule:
         print("[INFO] Scheduling process started...")
         queue = GuideQueue(self.__guides)
         for round in range(TARGET_NUM_TIMES):
-            print(f"[INFO] Beginning assignment round {round}...")
+            print(f"[INFO] Beginning assignment round {round + 1}...")
             # New round of assigning guides to tour times
             queue.reset()
             
@@ -77,7 +77,7 @@ class Schedule:
                         candidates.append(tour_time)
                 
                 if len(candidates) == 0:
-                    print(f"[WARN] Unable to assign {guide.name} at round {round} and " +
+                    print(f"[WARN] Unable to assign {guide.name} at round {round + 1} and " +
                         "following due to no allowed times remaining.")
                     self.__balk_assign.append(guide)
                 elif len(candidates) == 1:
@@ -97,7 +97,7 @@ class Schedule:
                     if not assigned:
                         self.__get_highest_score(candidates).assign_guide(guide)
                         
-            print(f"[INFO] Guides assigned for round {round}!")
+            print(f"[INFO] Guides assigned for round {round + 1}!")
         print("[INFO] Time assignment completed!")
         print("[INFO] Verifying staffing levels...")
         
