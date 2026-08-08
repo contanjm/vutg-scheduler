@@ -23,7 +23,7 @@ AVAIL_FORM_PATH = "data/availability.xlsx"
 AVAIL_SPLIT_CHAR = ";"
 
 # The column where the form emails are located (one-based).
-EMAIL_COL = 3
+EMAIL_COL = 4
 
 # The column where the tour guide names are located (one-based).
 NAME_COL = 5
@@ -34,15 +34,15 @@ AVAIL_COL = 6
 # -----------------------------SATURDAY SCHEDULE INFORMATION-----------------------------
 
 # Flag which controls if Saturday tours will be considered separately
-ENABLE_SATURDAY = False
+ENABLE_SATURDAY = True
 
 # NOTE: The remaining fields in this section are OPTIONAL unless Saturday scheduling is enabled
 
 # The column where NOT FREE requests are located (one-based).
-SATURDAY_UNAVAIL_COL = 7
+SATURDAY_UNAVAIL_COL = 8
 
 # The column where Saturday tours are ranked (one-based).
-SATURDAY_RANK_COL = 8
+SATURDAY_RANK_COL = 10
 
 # If set to False, will assign guides until all Saturdays are staffed.
 ALLOW_UNDERSTAFFED_SATURDAYS = True
