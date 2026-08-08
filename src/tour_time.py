@@ -241,7 +241,8 @@ class TourTime:
         
             
     def __str__(self) -> str:
-        return f"Tour time on {self.get_time_date()}\nAssigned guides ({self.num_guides_assigned()}): {self.get_guides_string()}"
+        return f"Tour time on {self.get_time_date()}\nAssigned guides ({self.num_guides_assigned()}): {self.get_guides_string()}\
+\nCapacity score: {self.get_capacity_score():.3f}"
 
 
 class SaturdayTime(TourTime):
