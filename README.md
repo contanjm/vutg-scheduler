@@ -64,6 +64,8 @@ their ranking list. *This algorithm prioritizes the guides' ranking while respec
 
 2. Create directories: out, data.
 
+3. **Copy** examples/settings.py into the src folder
+
 *Note: Ensure the files are located on your local machine, not in a OneDrive folder.*
 
 ## Setup Instructions
