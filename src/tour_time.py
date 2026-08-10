@@ -39,6 +39,18 @@ class TourTime:
             
     
     def assign_guide(self, guide: TourGuide) -> bool:
+        """Assigns a TourGuide to this TourTime after checking that we are not already assigned to
+        the passed TourGuide. Adds the guide to both this object via self._guides_assigned and to
+        the guide itself via adding self.id and self.get_time_date() to the guide's respective data
+        fields.
+
+        Args:
+            guide (TourGuide): The guide to assign to this TourTime.
+
+        Returns:
+            bool: True if the assignment was successful, False if this was a duplicate addition
+            and the assignment failed.
+        """
         if guide not in self._guides_assigned: 
             self._guides_assigned.append(guide)
             guide.assigned_times.append(self.get_time_date())
@@ -49,7 +61,8 @@ class TourTime:
     
     def is_assignment_allowed(self, guide: TourGuide) -> bool:
         """Ensures that we are allowed to add a specific tour guide by checking that none of the 
-        guide's pre-existing assignments fall our exclude list.
+        guide's pre-existing assignments fall our exclude list and that we're not already assigned
+        to this TourGuide.
 
         Args:
             guide (TourGuide): The guide that we are to verify can be added to this time.
@@ -75,18 +88,44 @@ class TourTime:
     
     
     def is_empty(self) -> bool:
+        """Determines if this TourTime has no guides assigned.
+
+        Returns:
+            bool: True if no guides are assigned, False otherwise.
+        """
         return self.num_guides_assigned() == 0
         
     
     def num_guides_assigned(self) -> int:
+        """Determines the number of guides that are assigned to this TourTime.
+
+        Returns:
+            int: _description_
+        """
         return len(self._guides_assigned)
     
     
     def get_assigned_guides(self) -> list[TourGuide]:
-        return self._guides_assigned
+        """Gets the list of guides that are assigned to this tour times.
+
+        Returns:
+            list[TourGuide]: The list of tour guides that are assigned to this tour time.
+        """
+        return self._guides_assigned.copy()
     
     
     def _remove_guide(self, index: int) -> TourGuide:
+        """Removes a tour guide from the list based on its index in the list.
+
+        Args:
+            index (int): The index at which to remove the TourGuide.
+
+        Raises:
+            IndexError: If the index is out of bounds for the number of TourGuides assigned.
+
+        Returns:
+            TourGuide: The TourGuide that was removed from the assigned list at the specified index.
+        """
         # Handle index out of bounds error
         if index >= len(self._guides_assigned):
             raise IndexError(f"[ERROR] Index {index} out of bounds for list length \
@@ -220,6 +259,12 @@ class TourTime:
     
     
     def get_guides_string(self) -> str:
+        """Gets a string representation of the guides that are assigned to this TourTime.
+
+        Returns:
+            str: A comma-separated list of the TourGuides assigned to this TourTime with names
+            listed in First Last format.
+        """
         if self.is_empty(): return ""
         
         clean = ""
@@ -232,6 +277,11 @@ class TourTime:
     
     
     def get_emails(self) -> list[str]:
+        """Gets a list of the emails of all the TourGuides assigned to this tour time.
+
+        Returns:
+            list[str]: A list containing all the emails assigned to this TourTime.
+        """
         if self.is_empty(): return []
         emails = []
         guide: TourGuide
@@ -241,6 +291,12 @@ class TourTime:
         
             
     def __str__(self) -> str:
+        """A string representation of this TourTime, including the time and date, number of assigned
+        guides, and a list of assigned guides.
+
+        Returns:
+            str: All of the data explained above in string form.
+        """
         return f"Tour time on {self.get_time_date()}\nAssigned guides ({self.num_guides_assigned()}): {self.get_guides_string()}\
 \nCapacity score: {self.get_capacity_score():.3f}"
 
@@ -251,20 +307,40 @@ class SaturdayTime(TourTime):
     """
     def __init__(self, id: int, time: str, date: str, times_given: int, 
                  max_visitors: int, exclude_ids: list[int]):
-        """Follows the same initialization pattern as TourTime
+        """Initializes all fields associated with the Tour Time object.
+        
+        NOTE: Overrides super().__init__()
 
         Args:
-            id (int): See super().__init__()
-            time (str): See super().__init__()
-            date (str): See super().__init__()
-            times_given (int): See super().__init__()
-            max_visitors (int): See super().__init__()
-            exclude_ids (list[int]): See super().__init__()
+            id (int): The id number of this tour time within a given scheduling system. Should not 
+            be repeated within a system.
+            time (str): The time of this tour time, in the format: \"DayOfWeek, hh:mm(am/pm)\"
+            date (str/None): The date this tour will take place, or None if the assignments are 
+            weekly.
+            times_given (int): The number of times this tour will be given. (Only if a weekly tour 
+            and date is None)
+            max_visitors (int): The maximum number of visitors possible for this tour time.
+            exclude_ids (list[int]): The ID numbers to exclude if a tour guide is assigned to a 
+            specific time.
         """
         super().__init__(id, time, date, times_given, max_visitors, exclude_ids)
     
     
     def assign_guide(self, guide: TourGuide) -> bool:
+        """Assigns a TourGuide to this TourTime after checking that we are not already assigned to
+        the passed TourGuide. Adds the guide to both this object via self._guides_assigned and to
+        the guide itself via adding self.id and self.get_time_date() to the guide's respective data
+        fields.
+        
+        NOTE: Overrides super().assign_guide()
+        
+        Args:
+            guide (TourGuide): The guide to assign to this TourTime.
+        
+        Returns:
+            bool: True if the assignment was successful, False if this was a duplicate addition
+            and the assignment failed.
+        """
         if guide not in self._guides_assigned: 
             self._guides_assigned.append(guide)
             guide.assigned_saturdays.append(self.get_time_date())
@@ -274,6 +350,19 @@ class SaturdayTime(TourTime):
     
     
     def is_assignment_allowed(self, guide: TourGuide) -> bool:
+        """Ensures that we are allowed to add a specific tour guide by checking that none of the 
+        guide's pre-existing assignments fall our exclude list and that we're not already assigned
+        to this TourGuide. Specifically checks according to the Guide's Saturday lists.
+        
+        NOTE: Overrides super().is_assignment_allowed()
+        
+        Args:
+            guide (TourGuide): The guide that we are to verify can be added to this time.
+        
+        Returns:
+            bool: True if the tour guide in question has assignments that we must exclude, false
+            otherwise.
+        """
         # Check that we aren't on the guide's Saturday exclude list
         if self.time in guide.non_avail_saturdays:
             return False
@@ -295,6 +384,19 @@ class SaturdayTime(TourTime):
     
     
     def _remove_guide(self, index: int) -> TourGuide:
+        """Removes a tour guide from the list based on its index in the list.
+        
+        NOTE: Overrides super()._remove_guide()
+        
+        Args:
+            index (int): The index at which to remove the TourGuide.
+        
+        Raises:
+            IndexError: If the index is out of bounds for the number of TourGuides assigned.
+        
+        Returns:
+            TourGuide: The TourGuide that was removed from the assigned list at the specified index.
+        """
         # Handle index out of bounds error
         if index >= len(self._guides_assigned):
             raise IndexError(f"[ERROR] Index {index} out of bounds for list length \

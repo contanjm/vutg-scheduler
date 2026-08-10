@@ -3,7 +3,6 @@
 # Description: Contains simple UI helper methods and runs the schedule program.
 
 from tour_time import get_tour_times, TourTime
-from tour_guide import TourGuide
 from data_utility import get_tour_guides, generate_out_excel
 from mail_service import EmailBatch
 from schedule import Schedule
@@ -14,6 +13,15 @@ from settings import ENABLE_SATURDAY, SATURDAY_DATA_PATH
 
 # ---------------------------------FUNCTION SECTION---------------------------------
 def get_yes_no_response(message: str) -> bool:
+    """Gets a yes or no response to a question from the console. Will accept "y" or "n" in any
+    case with any following letters. Will re-prompt the user until they enter a valid string.
+
+    Args:
+        message (str): The question to display to the user.
+
+    Returns:
+        bool: True if the user responded yes, False if they responded no.
+    """
     raw = input(message).strip().lower()
     
     while not (raw[0:1] == "y" or raw[0:1] == "n"):
@@ -24,6 +32,15 @@ def get_yes_no_response(message: str) -> bool:
 
 
 def get_option_list(options: list[str]) -> int:
+    """Asks for the user to choose options from a list in the console, then returns the index of
+    the option the user picked. Will prompt the user until a valid input is selected.
+
+    Args:
+        options (list[str]): The list of options to display to the user.
+
+    Returns:
+        int: The index of the option that the user selected.
+    """
     print("Options:")
     for i in range(len(options)):
         print(f"{i + 1}: {options[i]}")

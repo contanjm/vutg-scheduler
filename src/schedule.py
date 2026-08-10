@@ -12,7 +12,15 @@ class Schedule:
     """
     
     def __init__(self, guides: list[TourGuide], times: list[TourTime], 
-                 saturday_times: list[TourTime]) -> None:
+                 saturday_times: list[TourTime] = []) -> None:
+        """Creates a Schedule object by initializing all internal fields. Does not run the
+        algorithm, instead waiting for the user to call self.run() later on.
+
+        Args:
+            guides (list[TourGuide]): The list of TourGuides to schedule.
+            times (list[TourTime]): The list of regular times to schedule.
+            saturday_times (list[TourTime]): The list of saturday times to schedule. Defaults to [].
+        """
         self.__guides = guides
         self.__balk_assign = []
         self.__times = times
@@ -24,6 +32,21 @@ class Schedule:
         
         
     def _create_time_map(self, time_list: list[TourTime]) -> dict[str, TourTime]:
+        """Creates a hashMap of the times to the corresponding tour time object.
+        
+        NOTE: Should not be used with regular (non-saturday) times because multiple TourTimes may
+        share the same "time" field.
+
+        Args:
+            time_list (list[TourTime]): The list of tour times for which to generate the map.
+
+        Raises:
+            RuntimeError: If a duplicate time variable is detected.
+
+        Returns:
+            dict[str, TourTime]: A map of all time variables to the corresponding TourTime object
+            in time_list.
+        """
         mp = {}
         
         for time in time_list:
@@ -36,11 +59,28 @@ class Schedule:
     
     
     def get(self) -> list[TourTime]:
+        """Gets the list of regular (non-Saturday) TourTime objects.
+
+        Returns:
+            list[TourTime]: The list of non-Saturday TourTime objects this object has been asked
+            to schedule.
+        """
         if not self.__done: return []
         return self.__times
     
     
     def __get_highest_score(self, candidates: list[TourTime]) -> TourTime:
+        """Gets the highest capacity score among a list of TourTimes to assist with scheduling.
+        Recall that the highest score is the TourTime which is farthest away from reaching its
+        capacity limit.
+
+        Args:
+            candidates (list[TourTime]): The list of TourTimes over which to search for the max
+            capacity.
+
+        Returns:
+            TourTime: The TourTime object with the highest capacity score among the list.
+        """
         high_score = candidates[0].get_capacity_score()
         hs_candidate = candidates[0]
         
@@ -53,6 +93,9 @@ class Schedule:
     
     
     def run(self) -> None:
+        """Runs the main scheduling algorithm for weekdays, updating the console with progress.
+        Also calls self.__run_saturday() if Saturday scheduling is enabled.
+        """
         print("[INFO] Scheduling process started...")
         queue = GuideQueue(self.__guides)
         for round in range(TARGET_NUM_TIMES):
@@ -132,6 +175,8 @@ class Schedule:
     
     
     def __run_saturday(self):
+        """Runs the Saturday scheduling algorithm, updating the console periodically with progress.
+        """
         print("\n[INFO] Saturday scheduling started...")
         balked: list[TourGuide] = []
         direct: list[TourGuide] = []

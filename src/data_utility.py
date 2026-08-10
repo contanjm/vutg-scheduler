@@ -93,6 +93,13 @@ def get_tour_guides() -> list[TourGuide]:
     return guides
 
 def generate_out_excel(times: list[TourTime], file_path: str) -> None:
+    """Creates an Excel sheet which lists all provided tour times and the guides currently
+    scheduled to give that time in Last Name, First Name format.
+
+    Args:
+        times (list[TourTime]): The list of TourTimes to place in the Excel file.
+        file_path (str): The path at which to save the Excel file.
+    """
     book = openpyxl.Workbook()
     sheet = book.active
     

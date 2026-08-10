@@ -222,6 +222,9 @@ class EmailBatch:
     
     
     def __generate_saturday_only_guide_messages(self):
+        """Generates a message for all tour guides containing only their Saturday tour times, then 
+        adds that message to the self.messages list for further use.
+        """
         for guide in self.tour_guides:
             times = ", ".join(guide.assigned_saturdays)
             msg = Message(SATURDAY_SUBJECT, 
