@@ -142,15 +142,15 @@ class TourTime:
         return self._guides_assigned.pop(index)
     
     
-    def remove_guide(self, to_remove: TourGuide):
+    def remove_guide(self, to_remove: TourGuide) -> TourGuide | None:
         """Removes the specified tour guide from the assigned guides to this time. Will return the 
         guide if the object was found, or will return None if no such tour guide was found.
 
         Args:
             to_remove (TourGuide): The TourGuide object to remove from the assigned list.
         Returns:
-            TourGuide: The tour guide that was found and removed successfully, or None if the 
-            requested guide was not found.
+            TourGuide: The tour guide that was found and removed successfully.
+            None: If the requested guide was not found.
         """
         if to_remove in self._guides_assigned:
             return self._remove_guide(self._guides_assigned.index(to_remove))
@@ -174,12 +174,12 @@ class TourTime:
         return None
             
             
-    def has_assigned(self, to_check) -> bool:
+    def has_assigned(self, to_check: TourGuide | str) -> bool:
         """Determines if the given tour guide is assigned to this tour time. Will accept either a 
         tour guide object or email address to make this determination. 
 
         Args:
-            to_check (TourGuide, str): The TourGuide object or associated email string to check
+            to_check (TourGuide | str): The TourGuide object or associated email string to check
             for assignment in this tour time.
 
         Returns:
@@ -288,6 +288,31 @@ class TourTime:
         for guide in self._guides_assigned:
             emails.append(guide.email)
         return emails
+    
+    
+    def move_guide(self, guide: TourGuide, time) -> None:
+        """Moves a tour guide from this TourTime a destination. Will bounce the operation if the
+        TourGuide is not assigned to this TourTime. Will silently allow a guide that has already
+        been assigned to the destination to simply be removed from this TourTime.
+
+        Args:
+            guide (TourGuide): The TourGuide to move.
+            time (TourTime): The destination TourTime to move the TourGuide to.
+
+        Raises:
+            RuntimeError: If the time parameter is not of type TourTime or a subclass. Also, if the
+            guide to move is not presently a member of this TourTime.
+        """
+        if time == self:
+            return
+        if not isinstance(time, self.__class__):
+            raise RuntimeError(f"Cannot move a TourGuide to type {type(time).__name__}!")
+        
+        if self.remove_guide(guide) != None:
+            time.assign_guide(guide)
+        else:
+            raise RuntimeError(f"Tour guide {guide.name} cannot be removed from {self.get_time_date()}\
+ because they weren't assigned to that time.")
         
             
     def __str__(self) -> str:

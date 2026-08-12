@@ -24,13 +24,13 @@ class TourGuide:
         """
         self.name = name
         self.email = email
-        self.availabile_times = list(availabile_times)
+        self.availabile_times: list[str] = list(availabile_times)
         self.allowed_colead = allowed_colead
         self.non_avail_saturdays = non_avail_saturdays
-        self.assigned_times = []
-        self.assigned_ids = []
-        self.assigned_saturdays = []
-        self.assigned_saturday_ids = []
+        self.assigned_times: list[str] = []
+        self.assigned_ids: list[int] = []
+        self.assigned_saturdays: list[str] = []
+        self.assigned_saturday_ids: list[int] = []
         self.saturday_rank = saturday_rank
     
     
