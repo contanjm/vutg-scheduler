@@ -95,6 +95,14 @@ def run_modify_dialog(guides: list[TourGuide], times: list[TourTime], saturday_t
             
             time = user_select_tour_time(f"Please enter the time you wish to move {guide.name} to: ", times)
             times[guide.assigned_ids[0]].move_guide(guide, time)
+            # Re-display times
+            for time in times:
+                print(str(time) + "\n")
+            if ENABLE_SATURDAY:
+                print("\nSaturday times:\n")
+                for time in saturday_times:
+                    print(str(time) + "\n")
+            print("[INFO] Success!")
             
         elif modif_choice == 1:
             time = user_select_tour_time(f"Please select the tour time to add {guide.name} to: ", all_times)
@@ -102,6 +110,13 @@ def run_modify_dialog(guides: list[TourGuide], times: list[TourTime], saturday_t
             if not add:
                 print(f"[WARN] Addition not completed due to guide already assigned.")
             else:
+                # Re-display times
+                for time in times:
+                    print(str(time) + "\n")
+                if ENABLE_SATURDAY:
+                    print("\nSaturday times:\n")
+                    for time in saturday_times:
+                        print(str(time) + "\n")
                 print("[INFO] Success!")
             
         elif modif_choice == 2:
@@ -111,7 +126,15 @@ def run_modify_dialog(guides: list[TourGuide], times: list[TourTime], saturday_t
                 print(f"[WARN] {guide.name} was not removed from {time.get_time_date()} because\
  they were not assigned to that time.")
             else:
+                # Re-display times
+                for time in times:
+                    print(str(time) + "\n")
+                if ENABLE_SATURDAY:
+                    print("\nSaturday times:\n")
+                    for time in saturday_times:
+                        print(str(time) + "\n")
                 print("[INFO] Success!")
+                
         else:
             break
         
