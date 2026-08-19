@@ -31,7 +31,7 @@ def get_tour_guides() -> list[TourGuide]:
     
     for row in sheet.iter_rows(min_row=2, max_row=sheet.max_row): # type: ignore
         # Get important info
-        availability = str(row[AVAIL_COL].value).strip().split(AVAIL_SPLIT_CHAR)
+        availability = str(row[AVAIL_COL - 1].value).strip().split(AVAIL_SPLIT_CHAR)
         
         # Ensure no bad times added
         for time in availability.copy():
@@ -39,21 +39,25 @@ def get_tour_guides() -> list[TourGuide]:
                 availability.remove(time)
             elif time.strip() not in allowed_times:
                 availability.remove(time)
-                print(f"[WARN] Availability at \"{time}\" ignored for {row[NAME_COL].value} due to\
- no matching tour times with this name.")
+                print(f"[WARN] Availability at \"{time}\" ignored for {row[NAME_COL - 1].value} due\
+ to no matching tour times with this name.")
         
         availability = [t.strip() for t in availability]
         
         # Note that this line may be edited to allow for restriction based on if the guide is 
         # allowed to give a co-lead
-        if row[NAME_COL].value is not None:
+        if row[NAME_COL - 1].value is not None:
             if not ENABLE_SATURDAY:
-                guides.append(TourGuide(str(row[NAME_COL].value).strip(), 
-                                str(row[EMAIL_COL].value).strip(), availability, True))
+                guides.append(TourGuide(str(row[NAME_COL - 1].value).strip(), 
+                                str(row[EMAIL_COL - 1].value).strip(), availability, True))
             else:
                 allowed_times_sat: list[str] = [t["time"] for t in TOUR_DATA_SATURDAY]
-                unavail_sat = str(row[SATURDAY_UNAVAIL_COL].value).strip().split(AVAIL_SPLIT_CHAR)
-                sat_rank = str(row[SATURDAY_RANK_COL].value).strip().split(AVAIL_SPLIT_CHAR)
+                unavail_sat = str(row[SATURDAY_UNAVAIL_COL - 1].value).strip().split(AVAIL_SPLIT_CHAR)
+                sat_rank = str(row[SATURDAY_RANK_COL - 1].value).strip().split(AVAIL_SPLIT_CHAR)
+                
+                # If we're not unavailable, then ignore everyone
+                if len(unavail_sat) == 1 and unavail_sat[0] == "None":
+                    unavail_sat = []
                 
                 # Verify that all saturdays from the form are actually tour times
                 for time in unavail_sat.copy():
@@ -62,7 +66,7 @@ def get_tour_guides() -> list[TourGuide]:
                     elif time.strip() not in allowed_times_sat:
                         unavail_sat.remove(time)
                         print(f"[WARN] Saturday block at \"{time}\" ignored for\
- {row[NAME_COL].value} due to no matching Saturday times with this name.")
+ {row[NAME_COL - 1].value} due to no matching Saturday times with this name.")
                 
                 # Verify that all rankings are actually tour times
                 for time in sat_rank.copy():
@@ -71,7 +75,7 @@ def get_tour_guides() -> list[TourGuide]:
                     elif time.strip() not in allowed_times_sat:
                         sat_rank.remove(time)
                         print(f"[WARN] Saturday rank at \"{time}\" ignored for\
- {row[NAME_COL].value} due to no matching Saturday times with this name.")
+ {row[NAME_COL - 1].value} due to no matching Saturday times with this name.")
                 
                 unavail_sat = [t.strip() for t in unavail_sat]
                 sat_rank = [t.strip() for t in sat_rank]
@@ -80,12 +84,12 @@ def get_tour_guides() -> list[TourGuide]:
                 if (len(sat_rank) != len(TOUR_DATA_SATURDAY) or 
                     set(sat_rank) != set(allowed_times_sat)):
                     raise RuntimeError(f"[ERROR] Ranked times do not exactly match the available\
- Saturday times for {row[NAME_COL].value}. Please ensure the form requires all Saturday times\
+ Saturday times for {row[NAME_COL - 1].value}. Please ensure the form requires all Saturday times\
  to be ranked.")
                 
                 # Actually create the tour guide
-                guides.append(TourGuide(str(row[NAME_COL].value).strip(), 
-                                str(row[EMAIL_COL].value).strip(), availability, True, 
+                guides.append(TourGuide(str(row[NAME_COL - 1].value).strip(), 
+                                str(row[EMAIL_COL - 1].value).strip(), availability, True, 
                                 unavail_sat, sat_rank))
     
     print("[INFO] " + str(len(guides)) + " tour guides discovered!")
