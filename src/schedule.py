@@ -2,7 +2,7 @@
 # Since: 2026-08-03
 # Description: Contains the Schedule class, which represents a full schedule including Saturdays.
 
-from tour_guide import TourGuide, GuideQueue
+from tour_guide import TourGuide, GuideQueue, SaturdayGuideQueue
 from tour_time import TourTime
 from settings import TARGET_NUM_TIMES, ALLOW_UNDERSTAFFED_SATURDAYS
 
@@ -178,71 +178,61 @@ class Schedule:
         """Runs the Saturday scheduling algorithm, updating the console periodically with progress.
         """
         print("\n[INFO] Saturday scheduling started...")
+        queue = SaturdayGuideQueue(self.__guides)
         balked: list[TourGuide] = []
-        direct: list[TourGuide] = []
-        unable: list[TourGuide] = []
-        for guide in self.__guides:
-            assigned = False
+        
+        while not queue.is_empty():
+            guide = queue.pop()
+            candidates: list[TourTime] = []
             
-            for time in guide.saturday_rank:
-                # Try to assign each guide to their top preference, then move down the list if the
-                # times are overstaffed
-                candidate = self.__saturday_map[time]
-                if not candidate.is_assignment_allowed(guide):
-                    # If we're on the Saturday exclude list, then skip
-                    continue
-                if candidate.is_understaffed():
-                    # If the time is understaffed, then assign and move on
-                    candidate.assign_guide(guide)
-                    assigned = True
-                    break
+            for tour_time in self.__saturday_times:
+                if (guide.is_available_saturday(tour_time.time) and 
+                    tour_time.is_assignment_allowed(guide) and
+                    not tour_time.has_assigned(guide)):
+                    candidates.append(tour_time)
             
-            if not assigned:
+            if len(candidates) == 0:
                 balked.append(guide)
-            
-        if len(balked) > 0:
-            print(f"[INFO] {len(balked)} guides could not be assigned to a Saturday on the first \
-round. Reassigning...")
-            for guide in balked:
-                assigned = False
-                for time in guide.saturday_rank:
-                    candidate = self.__saturday_map[time]
-                    if not candidate.is_assignment_allowed(guide):
-                        continue
-                    if not candidate.is_overstaffed():
-                        candidate.assign_guide(guide)
-                        assigned = True
-                        break
-                    # The time is overstaffed, so keep going down the preference list
+                print(f"[WARN] Unable to assign {guide.name} to a Saturday tour due to no\
+ allowed Saturdays marked available.")
+            elif len(candidates) == 1:
+                candidates[0].assign_guide(guide)
+            else:
+                # Get all the understaffed candidates
+                understaffed_candidates = [cand for cand in candidates if cand.is_understaffed()]
                 
-                if not assigned:
-                    direct.append(guide)
-        
-        if len(direct) > 0:
-            # Now we just have to assign people to the first available time in preference order, 
-            # no matter its staffing level.
-            for guide in direct:
-                assigned = False
-                for time in guide.saturday_rank:
-                    candidate = self.__saturday_map[time]
-                    if not candidate.is_assignment_allowed(guide):
-                        continue
-                    candidate.assign_guide(guide)
-                    assigned = True
-                    break
+                # If there are understaffed candidates, then assign to the higest ranked one
+                if len(understaffed_candidates) > 0:
+                    best_rank = guide.get_saturday_rank(understaffed_candidates[0].time)
+                    best_cand = understaffed_candidates[0]
+                    
+                    # Get the highest ranked understaffed candidate
+                    for candidate in understaffed_candidates:
+                        if guide.get_saturday_rank(candidate.time) < best_rank:
+                            best_rank = guide.get_saturday_rank(candidate.time)
+                            best_cand = candidate
+                    
+                    best_cand.assign_guide(guide)
                 
-                if not assigned:
-                    unable.append(guide)
-        
-        if len(unable) > 0:
-            for guide in unable:
-                print(f"[WARN] Unable to assign {guide.name} to a Saturday due to availability.")
-        
-        print("[INFO] Saturday time assignment completed!")
+                else:
+                    # If all the candidates are properly staffed, go purely by rank 
+                    best_rank = guide.get_saturday_rank(candidates[0].time)
+                    best_cand = candidates[0]
+                    
+                    for candidate in candidates:
+                        if guide.get_saturday_rank(candidate.time) < best_rank:
+                            best_rank = guide.get_saturday_rank(candidate.time)
+                            best_cand = candidate
+                    
+                    best_cand.assign_guide(guide)
+
         print("[INFO] Verifying staffing levels...")
-        
-        # Gather data to ensure no tours are understaffed or overstaffed
         understaffed: list[TourTime] = []
+        
+        if len(balked) != 0:
+            print(f"[WARN] {len(balked)} guides could not be assigned due to " +
+                "un-assignable tour times. See warnings for more information.")
+        
         for tour_time in self.__saturday_times:
             if tour_time.is_understaffed():
                 print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
@@ -256,36 +246,48 @@ round. Reassigning...")
         if (not ALLOW_UNDERSTAFFED_SATURDAYS) and len(understaffed) > 0:
             print(f"[INFO] Fixing {len(understaffed)} understaffed tour times...")
             max_staffing_level: int = 1
-            while len(understaffed) > 0:
-                for time in understaffed.copy():
-                    # Keep adding guides until the time is properly staffed
-                    while time.is_understaffed():
-                        best_fit: TourGuide | None = None
-                        best_rank: int = len(self.__saturday_times)
-                        # Get all the guides (last first) guide and check if they're available
-                        for i in range(len(self.__guides) - 1, -1, -1):
-                            # If we're allowed to assign this guide and they are not busier
-                            # than the busiest guide, then check if they're a candidate
-                            if time.is_assignment_allowed(self.__guides[i]) and len(self.__guides[i].assigned_saturday_ids) <= max_staffing_level:
-                                guide_rank: int = self.__guides[i].get_saturday_rank(time.time)
-                                if guide_rank == -1:
-                                    print(f"[WARN] {self.__guides[i].name} did not rank {time.get_time_date()}. Ignoring this guide for assignment to this time.")
-                                    continue
-                                if guide_rank < best_rank:
-                                    # Go through until we find the best candidate
-                                    best_fit = self.__guides[i]
-                                    best_rank = guide_rank
+            for time in understaffed.copy():
+                # Keep adding guides until the time is properly staffed
+                while time.is_understaffed():
+                    best_fit: TourGuide | None = None
+                    best_rank = len(self.__saturday_times)
+                    min_staffing_level = len(self.__saturday_times)
+                    # Get all the guides (last first) guide and check if they're available
+                    for i in range(len(self.__guides) - 1, -1, -1):
+                        if self.__guides[i] in balked:
+                            # The guide couldn't make any times, so ignore them
+                            continue
                         
-                        if best_fit is None:
-                            print(f"[WARN] Cannot assign sufficient guides to {time.time} due to no available guides")
-                            understaffed.remove(time)
-                            break
-                        
-                        time.assign_guide(best_fit)
-                        max_staffing_level = max(max_staffing_level, best_fit.num_assigned_saturdays())
+                        # If we're allowed to assign this guide and they are not busier
+                        # than the busiest guide, then check if they're a candidate
+                        if time.is_assignment_allowed(self.__guides[i]):
+                            guide_rank = self.__guides[i].get_saturday_rank(time.time)
+                            if guide_rank == -1:
+                                print(f"[WARN] {self.__guides[i].name} did not rank {time.get_time_date()}. Ignoring this guide for assignment to this time.")
+                                continue
+                            
+                            staffing_level = self.__guides[i].num_assigned_saturdays()
+                            
+                            # If we find a guide that's staffed on less times, then choose that one
+                            if staffing_level < min_staffing_level:
+                                min_staffing_level = staffing_level
+                                best_fit = self.__guides[i]
+                                best_rank = guide_rank
+                            # If staffing is equal, choose the guide with the better rank for this time
+                            elif staffing_level == min_staffing_level and guide_rank < best_rank:
+                                best_fit = self.__guides[i]
+                                best_rank = guide_rank
+                    
+                    # We couldn't find any, so there are no allowed times for this guide.
+                    if best_fit is None:
+                        print(f"[WARN] Cannot assign sufficient guides to {time.time} due to no available guides")
+                        understaffed.remove(time)
+                        break
+                    
+                    time.assign_guide(best_fit)
+                    max_staffing_level = max(max_staffing_level, best_fit.num_assigned_saturdays())
             
             print(f"[INFO] Rectified Saturday staffing. The maximum number of Saturdays assigned to one guide is: {max_staffing_level}")
-        
         
         print("[INFO] Done verifying staffing levels!")
         print("[INFO] Saturday scheduling complete!")

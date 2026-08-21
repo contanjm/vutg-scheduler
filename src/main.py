@@ -242,9 +242,9 @@ if not goto_email:
 email_type = 0
 
 if TARGET_NUM_TIMES > 1:
-    print("\n[INFO] Email format autoselect: All guides recieve an email\n")
+    print("\n[INFO] Email format autoselect: All guides receive an email\n")
 elif not ENABLE_SATURDAY:
-    email_type = get_option_list(["All guides recieve an email", "All tour times recieve an email"])
+    email_type = get_option_list(["All guides receive an email", "All tour times receive an email"])
 else:
     # For Saturdays, special email options are available.
     email_type = get_option_list(

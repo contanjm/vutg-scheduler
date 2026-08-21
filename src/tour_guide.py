@@ -238,16 +238,30 @@ class GuideQueue:
         self.__guides = guides.copy()
         self.__index = 0
         self.sort()
+        
+    
+    def _is_less_available(self, guide1: TourGuide, guide2: TourGuide) -> bool:
+        """Determines if a guide is less available than or equally as available as another guide
+
+        Args:
+            guide1 (TourGuide): The first guide to check.
+            guide2 (TourGuide): The second guide to check.
+
+        Returns:
+            bool: True if guide1 <= guide2 (uses overridden operator to check if guide1 has fewer
+            weekday times marked as available), False otherwise.
+        """
+        return guide1 <= guide2
     
     
     def sort(self) -> None:
         """Sorts the list of tour guides, with fewest time assignments first in the queue. Note 
         this function is called automatically upon object initialization.
         """
-        self.__merge_sort(self.__guides, 0, len(self.__guides) - 1)
+        self._merge_sort(self.__guides, 0, len(self.__guides) - 1)
        
     
-    def __merge_sort(self, lst: list[TourGuide], left: int, right: int) -> None:
+    def _merge_sort(self, lst: list[TourGuide], left: int, right: int) -> None:
         """Sorts the list in-place with the TourGuide with the lowest number of available regular
         times at the front.
 
@@ -258,12 +272,12 @@ class GuideQueue:
         """
         if left < right:
             mid = left + ((right - left) // 2)
-            self.__merge_sort(lst, left, mid)
-            self.__merge_sort(lst, mid + 1, right)
-            self.__merge(lst, left, mid, right)
+            self._merge_sort(lst, left, mid)
+            self._merge_sort(lst, mid + 1, right)
+            self._merge(lst, left, mid, right)
     
     
-    def __merge(self, lst: list[TourGuide], left: int, mid: int, right: int) -> None:
+    def _merge(self, lst: list[TourGuide], left: int, mid: int, right: int) -> None:
         """Merges two sublists of a TourGuide list together in stable-sorted order.
 
         Args:
@@ -291,7 +305,7 @@ class GuideQueue:
         # Merge the two lists together according to which has the lowest availability at the given
         # index.
         while cur_left < num_left and cur_right < num_right:
-            if left_lst[cur_left] <= right_lst[cur_right]:
+            if self._is_less_available(left_lst[cur_left], right_lst[cur_right]):
                 lst[lst_i] = left_lst[cur_left]
                 cur_left += 1
             else:
@@ -370,3 +384,32 @@ class GuideQueue:
             " available time(s))\n")
         
         return queue
+
+
+class SaturdayGuideQueue(GuideQueue):
+    """Holds a priority queue which contains tour guides sorted in order of least available Saturday
+    times to most available Saturday times.
+    """
+    
+    def __init__(self, guides: list[TourGuide]) -> None:
+        """Creates a new SaturdayGuideQueue. See super().__init__() for more details on creation
+        of the underlying data structure.
+
+        Args:
+            guides (list[TourGuide]): See super().__init__()
+        """
+        super().__init__(guides)
+    
+    
+    def _is_less_available(self, guide1: TourGuide, guide2: TourGuide) -> bool:
+        """An overridden version which instead determines if one guide has at least as many
+        Saturdays marked unavailable as the other (i.e. is available for fewer Saturday tours).
+
+        Args:
+            guide1 (TourGuide): The first guide to check.
+            guide2 (TourGuide): The second guide to check.
+
+        Returns:
+            bool: True if guide1 is less available or equally as available as guide2 on Saturday.
+        """
+        return len(guide1.non_avail_saturdays) >= len(guide2.non_avail_saturdays)
