@@ -208,9 +208,9 @@ class TourGuide:
         Returns:
             str: This guide's name in last, first format.
         """
-        word_list = self.name.split(" ")
-        name = word_list[-1:][0] + ", "
-        name += " ".join(word_list[:-1])
+        word_list = self.name.split()
+        first_name = word_list[0]
+        name = " ".join(word_list[1:]) + ", " + first_name
         return name
         
     
