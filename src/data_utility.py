@@ -114,13 +114,17 @@ def generate_out_excel(times: list[TourTime], file_path: str) -> None:
     
     # Set up guide labels
     for i in range(max_num_guides):
-        sheet.cell(1, 2 + i, f"Guide {i + 1}") # type: ignore
+        sheet.cell(1, 3 + i, f"Guide {i + 1}") # type: ignore
+    
+    sheet.cell(1, 2, "CapScore") # type: ignore
     
     # Set up tour time labels and guides
     for i in range(len(times)):
         sheet.cell(2 + i * 2, 1, times[i].get_time_date()) # type: ignore
+        sheet.cell(2 + i * 2, 2, times[i].get_capacity_score()) # type: ignore
         for j in range(len(times[i].get_assigned_guides())):
             sheet.cell(2 + i * 2, j + 2, times[i].get_assigned_guides()[j].get_last_first()) # type: ignore
+        
     
     print("[INFO] Done generating excel!")
     book.save(file_path)
