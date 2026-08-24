@@ -123,7 +123,7 @@ def generate_out_excel(times: list[TourTime], file_path: str) -> None:
         sheet.cell(2 + i * 2, 1, times[i].get_time_date()) # type: ignore
         sheet.cell(2 + i * 2, 2, times[i].get_capacity_score()) # type: ignore
         for j in range(len(times[i].get_assigned_guides())):
-            sheet.cell(2 + i * 2, j + 2, times[i].get_assigned_guides()[j].get_last_first()) # type: ignore
+            sheet.cell(2 + i * 2, j + 3, times[i].get_assigned_guides()[j].get_last_first()) # type: ignore
         
     
     print("[INFO] Done generating excel!")
