@@ -216,14 +216,22 @@ other exec members who this pertains to (c-team). Used for delivery types 2, 3, 
 6. **TO_GUIDE_SUBJECT:** The email subject for "to all tour guides" emails. Used for delivery types
 1 and 5.
 
-7. `get_to_guide_body(guide_name: str, times: str)`: Returns the message body for "to all tour
+7. **BALK_SUBJECT:** The emails subject for all guides who were not scheduled properly (if this
+option is selected during execution).
+
+8. `get_to_guide_body(guide_name: str, times: str)`: Returns the message body for "to all tour
 guides" emails. The same rules about HTML formatting apply (see #3 above). The guide name is just
 the guide's full name as entered. The times variable is just a list of all their assigned tour
 times separated by commas. Used for delivery types 1 and 5.
 
-8. `get_to_guide_saturday_only_body(guide_name: str, time: str)`: Returns the message body for
+9. `get_to_guide_saturday_only_body(guide_name: str, time: str)`: Returns the message body for
 the email sent to all tour guides with only their assigned Saturday times. Expects that the regular
 tour times will be sent in a separate email. Used for delivery type 3.
+
+10. `get_to_guide_balked_assign(issue_weekday: bool, issue_saturday: bool)`: Returns the message
+body for a guide who was not assigned to required tour times. The message varies slightly based on
+the passed parameters, indicating whether the guide had an issue with weekday or Saturday tour times
+(or both).
 
 ### Part 5: Tour Time Data
 
@@ -355,7 +363,7 @@ is set to `None` in `settings.py`. **WARNING:** Manual modifications override th
 assigning guides to tour times they're not supposed to be in. Please be cautious to ensure no
 modification results in an impossible/undesired outcome.
 
-Then, the prompt for the Excel file will appear after the tour times list
+Next, the prompt for the Excel file will appear after the tour times list
 (if you opted in). Responding yes will create the Excel file in the selected directory. It will
 also create the Saturday Excel file at the specified path if `ENABLE_SATURDAY` is set to true.
 
@@ -378,10 +386,17 @@ each guide with their Saturday tour time separately.
 number of emails received matches the number of tour times each guide has.
 5. (Saturday only) One email is sent to each guide containing both their weekday and Saturday tours.
 
-Next, select an option for what to do with the generated emails. Option 1 displays all emails in Outlook so that you can preview before sending and option 2 sends all emails immediately without
-the option to preview.
+Then, the program will ask you if you want to send an email to guides with scheduling problems. If
+you enable this behavior, all guides who did not receive the proper number of weekday or Saturday
+tour assignments will receive an additional email warning them that they were not scheduled
+properly and to contact C-Team to discuss conflicts. This message is adjustible by means of
+`BALK_SUBJECT` and `get_to_guide_balked_assign()` in `settings.py`.
 
-Once the emails have been displayed, the process will terminate.
+Next, select an option for what to do with the generated emails. Option 1 displays all emails in Outlook so that you can preview before sending and option 2 sends all emails immediately without
+the option to preview. If you send the emails immediately, the error messages will come after all
+regular tour time emails are sent.
+
+Once the emails have been displayed or sent, the process will terminate.
 
 ## Features in Progress
 
@@ -390,6 +405,7 @@ directly. GUI developments are ongoing.
 
 - [ ] Add ability to create tour time dictionary using Slate/Excel/GUI
 - [ ] Add location data for Saturday tours
+- [x] Send balked guides a warning email
 - [ ] Sample availability form and output in an examples folder
 - [ ] Proper logging semantics
 - [ ] Support for co-lead statistics to ensure proper staffing for training

@@ -253,8 +253,15 @@ else:
         "All tour guides get an email with Saturdays included in their personal list."]
         ) + 2
 
+send_warnings = get_yes_no_response("\nWould you like to send a warning message to guides with\
+ scheduling problems? (y/n): ")
+
 print("\n[INFO] Generating emails...")
-batch = EmailBatch(times, guides, email_type, saturday_times)
+if send_warnings:
+    batch = EmailBatch(times, guides, email_type, saturday_times, 
+                       sch.get_balked_assign(), sch.get_balked_assign_saturday())
+else:
+    batch = EmailBatch(times, guides, email_type, saturday_times)
 print("[INFO] Emails generated!\n")
 
 email_delivery = get_option_list(["Show emails in Outlook", "Send emails automatically"])

@@ -8,8 +8,8 @@ from tour_time import TourTime
 from appscript import app, k
 from mactypes import Alias
 
-from settings import TO_TIME_SUBJECT, TO_GUIDE_SUBJECT, CC_FIELD_EMAILS, SATURDAY_SUBJECT
-from settings import get_to_guide_body, get_to_time_body, get_to_saturday_time_body, get_to_guide_saturday_only_body
+from settings import TO_TIME_SUBJECT, TO_GUIDE_SUBJECT, CC_FIELD_EMAILS, SATURDAY_SUBJECT, BALK_SUBJECT
+from settings import get_to_guide_body, get_to_time_body, get_to_saturday_time_body, get_to_guide_saturday_only_body, get_to_guide_balked_assign
 
 
 class Outlook:
@@ -115,7 +115,7 @@ class Message:
         """
         if self.sent:
             print(f"[WARN] Attempted to send message twice. Ignoring. Message object: {self.msg}")
-            pass
+            return
         self.msg.send()
         self.sent = True
 
@@ -125,7 +125,8 @@ class EmailBatch:
     Has the capability to show and send the messages when generated.
     """
     def __init__(self, tour_times: list[TourTime], tour_guides: list[TourGuide], type: int,
-                 saturday_times: list[TourTime]=[], attachments: list[str]=[]) -> None:
+                 saturday_times: list[TourTime]=[], balked_assign: list[TourGuide]=[], 
+                 balked_saturday: list[TourGuide]=[], attachments: list[str]=[]) -> None:
         """Creates a new email batch to be sent to guides with varying messages and mode types. 
         The tour times and tour guides lists should contain all guides and times, as any 
         differences may create discreppancies in how the emails are rendered. The creation of one 
@@ -158,6 +159,10 @@ class EmailBatch:
             in the batch. Defaults to [].
             saturday_times (list[TourTime]): All Saturday tour times for use when the 
             ENABLE_SATURDAY flag is set to True. Defaults to [].
+            balked_assign (list[TourGuide]): A list of tour guides who were not assigned to the
+            required number of tour times due to availability. Defualts to [].
+            balked_saturday (list[TourGuide]): A list of tour guides who were not assigned
+            to a Saturday tour time.
 
         Raises:
             Exception: If the mode does not exactly match 0-4.
@@ -166,6 +171,8 @@ class EmailBatch:
         self.saturday_times = saturday_times
         self.tour_guides = tour_guides
         self.type = type
+        self.balked_assign = balked_assign
+        self.balked_assign_saturday = balked_saturday
         self.attachments = attachments
         self.__messages: list[Message] = []
         
@@ -186,6 +193,8 @@ class EmailBatch:
             self.__generate_guide_messages(True)
         else:
             raise Exception(f"{self.type} is not a valid email batch type (0-4)!")
+
+        self.__generate_balked_messages()
     
     
     def __generate_guide_messages(self, include_saturday=False) -> None:
@@ -196,8 +205,7 @@ class EmailBatch:
             times = ", ".join(guide.assigned_times) if not include_saturday else ", ".join(guide.assigned_times + guide.assigned_saturdays)
             
             msg = Message(TO_GUIDE_SUBJECT, get_to_guide_body(guide.name, times), guide.email)
-            for attachment in self.attachments:
-                msg.add_attachment(attachment)
+            self.__add_attachments(msg)
             self.__messages.append(msg)
     
     
@@ -208,16 +216,14 @@ class EmailBatch:
         for time in self.tour_times:
             msg = Message(TO_TIME_SUBJECT, get_to_time_body(time.get_time_date()), 
                           time.get_emails(), CC_FIELD_EMAILS)
-            for attachment in self.attachments:
-                msg.add_attachment(attachment)
+            self.__add_attachments(msg)
             self.__messages.append(msg)
         if add_saturday:
             for time in self.saturday_times:
                 msg = Message(SATURDAY_SUBJECT, 
                               get_to_saturday_time_body(time.get_time_date()),
                               time.get_emails(), CC_FIELD_EMAILS)
-                for attachment in self.attachments:
-                    msg.add_attachment(attachment)
+                self.__add_attachments(msg)
                 self.__messages.append(msg)
     
     
@@ -229,9 +235,30 @@ class EmailBatch:
             times = ", ".join(guide.assigned_saturdays)
             msg = Message(SATURDAY_SUBJECT, 
                           get_to_guide_saturday_only_body(guide.name, times), guide.email)
-            for attachment in self.attachments:
-                msg.add_attachment(attachment)
+            self.__add_attachments(msg)
             self.__messages.append(msg)
+    
+    
+    def __generate_balked_messages(self):
+        """Generates the balked messages for guides that had some kind of scheduling error and adds
+        those messages to the outgoing batch.
+        """
+        for guide in self.tour_guides:
+            # Handle balked guides by sending them an error message.
+            if guide in self.balked_assign or guide in self.balked_assign_saturday:
+                msg = Message(BALK_SUBJECT, get_to_guide_balked_assign((guide in self.balked_assign), (guide in self.balked_assign_saturday)), guide.email)
+                self.__add_attachments(msg)
+                self.__messages.append(msg)
+    
+    
+    def __add_attachments(self, msg: Message):
+        """Adds all attachments to the passed message object.
+
+        Args:
+            msg (Message): The message on which to add the attachment.
+        """
+        for attachment in self.attachments:
+            msg.add_attachment(attachment)
     
     
     def show_all(self) -> None:

@@ -69,7 +69,7 @@ time for the fall 2026 semester will be: <b>" + time_text + "</b><br><br>Please 
 or anyone on C-Team know if you have any questions, or if you can no longer make this time. \
 Also, <b>PLEASE</b> let us know if you can't make your time throughout the semester and we'll do \
 our best to find you a new time.<br><br>That's it from us for now! C-Team adores you all!<br>\
-Jared, Annie, Gwyn, Natalie, and Maya"
+Jared, Annie, Gwyn, Natalie, and Maya<br>Jared's Cell: (646) 530-4476"
 
 
 def get_to_saturday_time_body(time_text: str) -> str:
@@ -78,7 +78,7 @@ tour time for the fall 2026 semester will be: <b>" + time_text + "</b><br><br>Pl
 or anyone on C-Team know if you have any questions, or if you can no longer make this time. \
 Also, <b>PLEASE</b> let us know if you can't make your time throughout the semester and we'll do \
 our best to find you a new time.<br><br>That's it from us for now! C-Team adores you all!<br>\
-Jared, Annie, Gwyn, Natalie, and Maya"
+Jared, Annie, Gwyn, Natalie, and Maya<br>Jared's Cell: (646) 530-4476"
 
 
 # The addresses to cc on emails sent to all tour times
@@ -94,6 +94,8 @@ CC_FIELD_EMAILS = [
 # The subject for emails sent to all tour guide.
 TO_GUIDE_SUBJECT = "[TG] Your Assigned Tour Times!"
 
+# The subject for emails sent to tour guides that did not meet the scheduling criteria
+BALK_SUBJECT = "[TG] Scheduling Error"
 
 # The message body for emails sent to all tour times.
 def get_to_guide_body(guide_name: str, times: str) -> str:
@@ -102,7 +104,7 @@ Get hype!<br>Here is the information on file:<br><br>Name: <b>" + guide_name + "
 tour times: <b>" + times + "</b><br><br>Please let Jared (or anyone on C-Team) know <b>as soon as \
 possible</b> if your schedule changes. We'll do our best to find you other times that work. \
 <br><br>That's it from us for now! Please reach out if you need anything!<br>Jared, Annie, Gwyn, \
-Natalie and Maya"
+Natalie and Maya<br>Jared's Cell: (646) 530-4476"
 
 
 def get_to_guide_saturday_only_body(guide_name: str, time: str) -> str:
@@ -112,7 +114,30 @@ Saturday tour time: <b>" + time + "</b><br><br>Please let Jared (or anyone on C-
 soon as possible</b> if your schedule changes. We'll do our best to find you other times that work.\
 <br><br><b>NOTE:</b> You should have received another email with your weekday tour time. This is \
 <b>NOT</b> your only tour time.<br><br>That's it from us for now! Please reach out if you need \
-anything!<br>Jared, Annie, Gwyn, Natalie and Maya"
+anything!<br>Jared, Annie, Gwyn, Natalie and Maya<br>Jared's Cell: (646) 530-4476"
+
+# The message to send to guides that did not meet the scheduling criteria
+def get_to_guide_balked_assign(issue_weekday: bool, issue_saturday: bool) -> str:
+    custom: str = ""
+    if issue_saturday and issue_weekday:
+        custom = "both weekday and Saturday tour times"
+    elif issue_saturday:
+        custom = "a Saturday tour time"
+    elif issue_weekday and ENABLE_SATURDAY:
+        custom = "a weekday tour time"
+    elif issue_weekday and TARGET_NUM_TIMES == 1:
+        custom = "a tour time"
+    else:
+        custom = "a weekday tour time or the proper number of weekday tour times"
+        
+    return "Hi!<br><br>This email is a warning message regarding your scheduling for tour times \
+this semester. Based on your schedule, we were unable to properly assign you to \
+<b>" + custom + "</b>. <br><br>You may still get automated emails relating to tour times you were \
+assigned to. Even if you get assignments, you should <b>reach out to C-Team ASAP</b>, if you \
+haven't already, to discuss your conflict. We want to make sure our guides are taken care of and\
+that nobody is left behind because of your schedule. Email or text is fine for us!<br><br> We look \
+forward to hearing from you soon!<br>Jared, Annie, Gwyn, Natalie and Maya<br>Jared's Cell: \
+(646) 530-4476"
 
 # ---------------------------------TOUR TIME INFORMATION--------------------------------
 

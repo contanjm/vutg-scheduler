@@ -22,13 +22,11 @@ class Schedule:
             saturday_times (list[TourTime]): The list of saturday times to schedule. Defaults to [].
         """
         self.__guides = guides
-        self.__balk_assign = []
+        self.__balk_assign: list[TourGuide] = []
+        self.__balk_assign_saturday: list[TourGuide] = []
         self.__times = times
         self.__saturday_times = saturday_times
-        self.__saturday_map = self._create_time_map(self.__saturday_times)
         self.__done = False
-        self.__understaffed_times = []
-        self.__overstaffed_times = []
         
         
     def _create_time_map(self, time_list: list[TourTime]) -> dict[str, TourTime]:
@@ -150,10 +148,8 @@ class Schedule:
         # Gather data to ensure no tours are understaffed or overstaffed
         for tour_time in self.__times:
             if tour_time.is_understaffed():
-                self.__understaffed_times.append(tour_time)
                 print(f"[WARN] {tour_time.get_time_date()} is understaffed, with group sizes of {tour_time.get_group_size()} possible.")
             if tour_time.is_overstaffed():
-                self.__overstaffed_times.append(tour_time)
                 print(f"[INFO] {tour_time.get_time_date()} is overstaffed, with group sizes of {tour_time.get_group_size()} possible.")
         
         print("[INFO] Done verifying staffing levels!")
@@ -179,7 +175,6 @@ class Schedule:
         """
         print("\n[INFO] Saturday scheduling started...")
         queue = SaturdayGuideQueue(self.__guides)
-        balked: list[TourGuide] = []
         
         while not queue.is_empty():
             guide = queue.pop()
@@ -192,7 +187,7 @@ class Schedule:
                     candidates.append(tour_time)
             
             if len(candidates) == 0:
-                balked.append(guide)
+                self.__balk_assign_saturday.append(guide)
                 print(f"[WARN] Unable to assign {guide.name} to a Saturday tour due to no\
  allowed Saturdays marked available.")
             elif len(candidates) == 1:
@@ -229,8 +224,8 @@ class Schedule:
         print("[INFO] Verifying staffing levels...")
         understaffed: list[TourTime] = []
         
-        if len(balked) != 0:
-            print(f"[WARN] {len(balked)} guides could not be assigned due to " +
+        if len(self.__balk_assign_saturday) != 0:
+            print(f"[WARN] {len(self.__balk_assign_saturday)} guides could not be assigned due to " +
                 "un-assignable tour times. See warnings for more information.")
         
         for tour_time in self.__saturday_times:
@@ -254,7 +249,7 @@ class Schedule:
                     min_staffing_level = len(self.__saturday_times)
                     # Get all the guides (last first) guide and check if they're available
                     for i in range(len(self.__guides) - 1, -1, -1):
-                        if self.__guides[i] in balked:
+                        if self.__guides[i] in self.__balk_assign_saturday:
                             # The guide couldn't make any times, so ignore them
                             continue
                         
@@ -291,3 +286,23 @@ class Schedule:
         
         print("[INFO] Done verifying staffing levels!")
         print("[INFO] Saturday scheduling complete!")
+
+
+    def get_balked_assign(self) -> list[TourGuide]:
+        """Returns a list of tour guides who could not be assigned to the required number of tour
+        times (non-Saturday) due to availability or excluded ids.
+
+        Returns:
+            list[TourGuide]: A list of tour guides who did not get properly scheduled.
+        """
+        return self.__balk_assign.copy()
+
+    
+    def get_balked_assign_saturday(self) -> list[TourGuide]:
+        """Returns a list of tour guides who could not be assigned to the required number of 
+        Saturday tour times due to availability or excluded ids.
+
+        Returns:
+            list[TourGuide]: A list of guides who did not get properly scheduled.
+        """
+        return self.__balk_assign_saturday.copy()
