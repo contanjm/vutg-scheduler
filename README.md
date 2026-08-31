@@ -106,6 +106,10 @@ options and ensure there are no trailing spaces. It will be important to copy th
 The format should be something like `Monday 9:30am` or `Saturday 10:45am`. These must exactly match
 the times found in the `TOUR_DATA` list (see [tour time data](#part-5-tour-time-data)).
 
+5. You should add a "None of these times work" option to the weekday schedule. Take special note
+of the exact wording used as it will be important for the
+[excel parameters](#part-3-excel-parameters) section.
+
 ### Part 2: Scheduling Parameters
 
 Scheduling parameters are set in `src/settings.py`. Each field in the file has a description with a
@@ -155,30 +159,34 @@ dropdown question. For Microsoft Forms, that character is usually ";", but this 
 your settings and the software you use. This must be set correctly for tour guide availability to
 properly populate.
 
-3. **EMAIL_COL:** The column (one-based) where tour guide emails are located. You should always opt
+3. **NO_AVAIL_STRING:** The string which users select when they are not able to make any weekday
+tour times. It should look something like "None of these times work for me". This will suppress
+warnings from the Excel extractor when it doesn't recognize this as a valid tour time.
+
+4. **EMAIL_COL:** The column (one-based) where tour guide emails are located. You should always opt
 for the automatic collection column if available to avoid user errors and possible trailing spaces.
 When in doubt, the automatic collection column is the leftmost (lowest index) column where emails
 are located.
 
-4. **NAME_COL:** The column (one-based) where the names of tour guides are located. Again, it is
+5. **NAME_COL:** The column (one-based) where the names of tour guides are located. Again, it is
 recommended to use the automatic collection column for names when available.
 
-5. **AVAIL_COL:** The column where tour guide availability is located. All availability for one
+6. **AVAIL_COL:** The column where tour guide availability is located. All availability for one
 guide must be located in one cell and be separated by the `AVAIL_SPLIT_CHAR`.
 
-6. **OUT_DATA_PATH:** The path at which to save the final schedule (in Excel format). Like the
+7. **OUT_DATA_PATH:** The path at which to save the final schedule (in Excel format). Like the
 availability form, the convention is to place this file in a directory called `out`. This would
 make the final path look something like `out/schedule.xlsx`.
 
-7. **SATURDAY_UNAVAIL_COL:** The column (one-based) where guides mark which Saturdays are not
+8. **SATURDAY_UNAVAIL_COL:** The column (one-based) where guides mark which Saturdays are not
 available. (Required only if Saturday scheduling is enabled)
 
-8. **SATURDAY_RANK_COL:** The column (one-based) where guide ranking of Saturdays is displayed.
+9. **SATURDAY_RANK_COL:** The column (one-based) where guide ranking of Saturdays is displayed.
 Should always be listed with highest preference first, lowest preference last. All times *must* be
 ranked, even if the guide is unavailable at one particular time. (Required only if Saturday
 scheduling is enabled)
 
-9. **SATURDAY_DATA_PATH:** The path at which to save the Saturday schedule (in Excel format).
+10. **SATURDAY_DATA_PATH:** The path at which to save the Saturday schedule (in Excel format).
 Like the availability form, the convention is to place this file in a directory called `out`. This
 choice would make the final path look something like `out/sat_schedule.xlsx`. (Required only if Saturday scheduling is enabled)
 

@@ -22,6 +22,9 @@ AVAIL_FORM_PATH = "data/availability.xlsx"
 # The split character used to deleniate responses in the availabile times column.
 AVAIL_SPLIT_CHAR = ";"
 
+# The normal response when tour guides are not available for a weekly tour time
+NO_AVAIL_STRING = "None of these times work for me"
+
 # The column where the form emails are located (one-based).
 EMAIL_COL = 4
 

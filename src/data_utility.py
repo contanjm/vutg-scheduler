@@ -6,7 +6,7 @@
 import openpyxl
 from tour_guide import TourGuide
 from tour_time import TourTime
-from settings import AVAIL_FORM_PATH, AVAIL_SPLIT_CHAR, EMAIL_COL, AVAIL_COL, NAME_COL
+from settings import AVAIL_FORM_PATH, AVAIL_SPLIT_CHAR, EMAIL_COL, AVAIL_COL, NAME_COL, NO_AVAIL_STRING
 from settings import ENABLE_SATURDAY, SATURDAY_RANK_COL, SATURDAY_UNAVAIL_COL, TOUR_DATA, TOUR_DATA_SATURDAY
 
 def get_tour_guides() -> list[TourGuide]:
@@ -39,8 +39,10 @@ def get_tour_guides() -> list[TourGuide]:
                 availability.remove(time)
             elif time.strip() not in allowed_times:
                 availability.remove(time)
-                print(f"[WARN] Availability at \"{time}\" ignored for {row[NAME_COL - 1].value} due\
- to no matching tour times with this name.")
+                # Only warn if this isn't the normal unavailable string
+                if not time.strip() == NO_AVAIL_STRING:
+                    print(f"[WARN] Availability at \"{time}\" ignored for {row[NAME_COL - 1].value}\
+ due to no matching tour times with this name.")
         
         availability = [t.strip() for t in availability]
         
