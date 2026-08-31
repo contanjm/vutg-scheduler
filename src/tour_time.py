@@ -133,7 +133,7 @@ class TourTime:
         
         # Remove the time entry from the guide's list
         guide: TourGuide = self._guides_assigned[index]
-        for time_entry in guide.assigned_times:
+        for time_entry in guide.assigned_times.copy():
             if time_entry == self.get_time_date():
                 guide.assigned_times.remove(time_entry)
                 guide.assigned_ids.remove(self.id)
@@ -429,7 +429,7 @@ class SaturdayTime(TourTime):
         
         # Remove the time entry from the guide's list
         guide: TourGuide = self._guides_assigned[index]
-        for time_entry in guide.assigned_saturdays:
+        for time_entry in guide.assigned_saturdays.copy():
             if time_entry == self.get_time_date():
                 guide.assigned_saturdays.remove(time_entry)
                 guide.assigned_saturday_ids.remove(self.id)

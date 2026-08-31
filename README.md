@@ -4,8 +4,7 @@ A scheduling algorithm to automatically place tour guides at the proper tour tim
 given period of time in the year. More information to come in this file as the code and
 implementation details are fleshed out.
 
-Supported OS: Mac is fully supported. Other OS types are supported, but the email client is not
-available for non-mac users.
+Supported OS: MacOS
 
 This document is primarily for Vanderbilt Tour Guides C-Team, and should be used as a reference
 for explaining how the scheduler works and setting it up. It can also be used for troubleshooting
@@ -296,7 +295,7 @@ Follow the installation instructions until the process is complete. Use default 
 available.
 
 You must then install several libraries to ensure the program can run properly. First, check if
-pip (the Python install client) is downloaded. Open Command Prompt on Windows or Terminal on Mac.
+pip (the Python install client) is downloaded. Open Terminal.
 Type `pip --version`, then press enter. You should see the version pop up. If not, you'll need to
 install pip separately. You can do that by following the
 [pip install instructions](https://pip.pypa.io/en/stable/installation/).
@@ -311,11 +310,9 @@ Wait for the installation to complete on all modules, then you should be good to
 When you are ready to run the program, you may either run the program directly from the command
 line, or use the provided run programs in the root directory (where this document is located).
 
-**For Mac:** Before running the program for the first time, open terminal and type `chmod +x`,
+Before running the program for the first time, open terminal and type `chmod +x`,
 followed by a space. Then, drag the file called `run.sh` into the terminal window and press return.
 Then, every time you want to run the program, simply double click `run.sh`.
-
-**For Windows:** Double click `run.bat`.
 
 ### During Execution
 
@@ -384,10 +381,10 @@ Email batches can be delivered using one of five delivery types, each varying sl
 Please see [Email Setup](#part-4-email-data) for information about which information will be used
 depending on the delivery type.
 
-1. Send an email to all guides which contains their individual tour times
-2. Send an email to each tour time with all guides' emails in the "to" address block. If more than
+1. Send an email to all guides which contains their individual tour times. If more than
 one time is assigned per guide (`TARGET_NUM_TIMES > 1`), the program will automatically select
-type 2.
+type 1.
+2. Send an email to each tour time with all guides' emails in the "to" address block.
 3. (Saturday only) An email is sent to each weekday tour time, but individual emails are sent to
 each guide with their Saturday tour time separately.
 4. (Saturday only) All tour times get an email, including Saturday tour times. In this mode, the

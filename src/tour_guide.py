@@ -132,32 +132,9 @@ class TourGuide:
         return not self.__eq__(other)
     
     
-    def __lt__(self, other) -> bool:
-        """Determines if the passed object is a TourGuide and if its number of available regular
-        times is less than the passed tour guide.
-        
-        NOTE: This is not a reciprocal operation to TourGuide.__eq__()
-
-        Args:
-            other (any): The object to check.
-
-        Raises:
-            TypeError: If the passed object is not a TourGuide.
-
-        Returns:
-            bool: True if this TourGuide has fewer available times than the passed TourGuide.
-        """
-        if not isinstance(other, self.__class__):
-            print(f"[ERROR] Critical: attempted to verify TourGuide < {other.__class__}")
-            raise TypeError("Type mismatch between TourGuide and other object.")
-        return self.num_available_times() < other.num_available_times()
-    
-    
-    def __le__(self, other) -> bool:
+    def has_less_or_same_availability(self, other) -> bool:
         """Determines if the passed object is a TourGuide and if its number of available regular
                 times is less than or equal to the passed tour guide.
-                
-                NOTE: This is not a reciprocal operation to TourGuide.__eq__()
         
                 Args:
                     other (any): The object to check.
@@ -248,10 +225,9 @@ class GuideQueue:
             guide2 (TourGuide): The second guide to check.
 
         Returns:
-            bool: True if guide1 <= guide2 (uses overridden operator to check if guide1 has fewer
-            weekday times marked as available), False otherwise.
+            bool: True if guide1 is less available or just as available as guide2. False otherwise.
         """
-        return guide1 <= guide2
+        return guide1.has_less_or_same_availability(guide2)
     
     
     def sort(self) -> None:
