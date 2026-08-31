@@ -283,8 +283,7 @@ class Schedule:
                     max_staffing_level = max(max_staffing_level, best_fit.num_assigned_saturdays())
             
             print(f"[INFO] Rectified Saturday staffing. The maximum number of Saturdays assigned to one guide is: {max_staffing_level}")
-        
-        print("[INFO] Done verifying staffing levels!")
+
         print("[INFO] Saturday scheduling complete!")
 
 

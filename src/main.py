@@ -128,7 +128,7 @@ def run_modify_dialog(guides: list[TourGuide], times: list[TourTime], saturday_t
             else:
                 # Re-display times
                 for time in times:
-                    print(str(time) + "\n")
+                    print("\n\n" + str(time) + "\n")
                 if ENABLE_SATURDAY:
                     print("\nSaturday times:\n")
                     for time in saturday_times:
